@@ -1,0 +1,25 @@
+# ── Output runtime: hasil eksekusi, bukan kode ──────────────────────────
+# Jika ikut di-commit, setiap run pipeline akan membuat konflik Git.
+data/
+logs/
+backups/
+tmp/
+*.tmp
+
+# ── Tidak untuk repo publik ─────────────────────────────────────────────
+# Dokumen dosen (PPT berisi link pengumpulan; PDF alur kerja).
+*.pptx
+Alur Kerja Mini Project.pdf
+# Instruksi kerja AI dan catatan belajar pribadi.
+CLAUDE.md
+docs/learning-notes/
+PERSONAL_LEARNING_NOTES.md
+
+# ── Editor, OS, dan tool lokal ──────────────────────────────────────────
+.vscode/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+.claude/settings.local.json

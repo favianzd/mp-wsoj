@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# pre-commit — validasi sebelum commit dibuat.
+# Pemilik: DevOps Engineer (Favian). Aktifkan sekali per clone:
+#   git config core.hooksPath hooks
+#
+# Yang dicek (hanya pada isi yang di-STAGE, bukan file di working tree):
+#   1. File runtime (data/, logs/, backups/) tidak boleh ikut di-commit.  → TOLAK
+#   2. Script Bash tidak boleh ber-line-ending CRLF.                      → TOLAK
+#   3. Script Bash harus lolos cek syntax `bash -n`.                      → TOLAK
+#   4. Script di scripts/ (kecuali lib/) sebaiknya executable (mode 755). → PERINGATAN
+#
+# Lewati darurat (JANGAN dibiasakan): git commit --no-verify
+
+set -uo pipefail
+
+errors=0
+warnings=0
+
+fail() { echo "  [TOLAK] $*" >&2; errors=$((errors + 1)); }
+warn() { echo "  [PERINGATAN] $*" >&2; warnings=$((warnings + 1)); }
+
+# Daftar file yang ditambah/diubah/di-rename di staging area.
+mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ "${#staged[@]}" -eq 0 ]; then
+    exit 0
+fi
+
+echo "pre-commit: memeriksa ${#staged[@]} file..." >&2
+
+for file in "${staged[@]}"; do
+    # 1. File runtime
+    case "$file" in
+        data/*|logs/*|backups/*)
+            fail "$file → file runtime tidak boleh di-commit (lihat .gitignore)"
+            continue
+            ;;
+    esac
+
+    # Hanya script Bash yang dicek lebih lanjut
+    is_script=false
+    case "$file" in
+        *.sh|hooks/*) is_script=true ;;
+    esac
+    [ "$is_script" = true ] || continue
+
+    # Ambil isi versi staged (":file"), bukan versi di disk
+    content="$(git show ":$file")"
+
+    # 2. CRLF
+    # Dicek dengan pola Bash murni, BUKAN grep: grep di Git Bash (Windows)
+    # membuang \r sehingga `grep $'\r'` tidak pernah mendeteksi CRLF (sudah diuji).
+    if [[ "$content" == *$'\r'* ]]; then
+        fail "$file → mengandung CRLF. Perbaiki: sed -i 's/\\r\$//' \"$file\" lalu git add ulang"
+        continue
+    fi
+    # Versi di index bisa sudah LF (dinormalisasi .gitattributes), tetapi salinan
+    # di disk masih CRLF → script tetap gagal jika dijalankan dari folder ini.
+    if [ -f "$file" ] && [[ "$(<"$file")" == *$'\r'* ]]; then
+        warn "$file → salinan di disk masih CRLF (di Git sudah LF). Di VS Code: ubah 'CRLF' → 'LF' di status bar"
+    fi
+
+    # 3. Syntax Bash (bash -n membaca script dari stdin tanpa menjalankannya)
+    if ! syntax_err="$(bash -n <<<"$content" 2>&1)"; then
+        fail "$file → syntax error:"
+        printf '        %s\n' "$syntax_err" >&2
+        continue
+    fi
+
+    # 4. Mode executable (git hanya menyimpan bit x: 100755 vs 100644)
+    case "$file" in
+        scripts/lib/*) ;;  # library di-source, tidak perlu executable
+        scripts/*.sh|scripts/*/*.sh|hooks/*)
+            mode="$(git ls-files --stage -- "$file" | awk '{print $1}')"
+            if [ "$mode" != "100755" ]; then
+                warn "$file → belum executable di Git. Perbaiki: git update-index --chmod=+x \"$file\""
+            fi
+            ;;
+    esac
+done
+
+if [ "$errors" -gt 0 ]; then
+    echo "pre-commit: commit DITOLAK ($errors masalah, $warnings peringatan)." >&2
+    exit 1
+fi
+
+echo "pre-commit: OK ($warnings peringatan)." >&2
+exit 0

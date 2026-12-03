@@ -1,0 +1,19 @@
+# Paksa line ending LF untuk semua file teks.
+# Alasan: script Bash yang tersimpan dengan CRLF (Windows) akan gagal di Debian
+# dengan error "$'\r': command not found". Lihat ANALISIS_TAHAP_0.md risiko T1.
+* text=auto eol=lf
+
+# Ditulis eksplisit agar mudah dijelaskan saat review/Q&A.
+*.sh      text eol=lf
+hooks/*   text eol=lf
+*.conf    text eol=lf
+*.cron    text eol=lf
+
+# File biner: jangan pernah diubah line ending-nya.
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.pptx    binary
+*.docx    binary
+*.pdf     binary
+*.tar.gz  binary
