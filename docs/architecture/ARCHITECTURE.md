@@ -1,6 +1,6 @@
 # ARCHITECTURE & INTEGRATION CONTRACT — WeatherFlow
 
-Versi 2 · Diperbarui: 3 Desember 2026 · Status: **v1 disetujui 2 Des; perubahan v2 (dipicu `Alur Kerja Mini Project.pdf`) menunggu persetujuan**
+Versi 2 · Diperbarui: 3 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026)
 
 Dokumen ini adalah **kontrak kerja antar anggota**. Kalau semua script mengikuti kontrak ini, kode tiga orang yang ditulis terpisah bisa langsung disatukan. Perubahan kontrak **wajib** dibicarakan dulu, lalu dokumen ini diperbarui di PR tersendiri.
 
@@ -28,22 +28,22 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K2 | Nama proyek "WeatherFlow" | **Provisional** | Belum dikonfirmasi tim |
 | K3 | Instalasi di `/opt/weatherflow`, user sistem `weatherflow` | Disetujui 2 Des | FHS + least privilege. PDF mewajibkan "user khusus pipeline" |
 | K4 | Folder tanggal `YYYY-MM-DD` | Disetujui 2 Des | Sama dengan format di PDF |
-| K5 † | Branching `main` ← **`dev`** ← `feature/*` | **Berubah 3 Des** | PDF menyebut nama `dev` (sebelumnya `develop`) |
-| K6 † | Hook `post-merge` di `main` → salin aset web **+ jalankan ulang pipeline** | **Berubah 3 Des** | PDF: pembaruan script di `main` → pipeline dijalankan ulang |
+| K5 † | Branching `main` ← **`dev`** ← `feature/*` | Disetujui 4 Des (berubah 3 Des) | PDF menyebut nama `dev` (sebelumnya `develop`) |
+| K6 † | Hook `post-merge` di `main` → salin aset web **+ jalankan ulang pipeline** | Disetujui 4 Des (berubah 3 Des) | PDF: pembaruan script di `main` → pipeline dijalankan ulang |
 | K7 | Dashboard HTML+CSS statis, digenerate Bash, tanpa JavaScript | Disetujui 2 Des | Ditegaskan PDF ("HTML yang di-generate oleh Bash script") |
 | K8 | Pemilik dashboard: Opsi A | Disetujui 2 Des | Beban seimbang |
 | K9 | Pipeline tiap jam (`0 * * * *`) | Disetujui 2 Des | — |
 | K10 | Repo GitHub publik | Disetujui 2 Des | Tanpa secret; `git pull` tanpa kredensial |
-| K11 † | Backup tiap 6 jam (`30 */6 * * *`) dengan **`rsync` via SSH key** ke user `wfbackup` | **Berubah 3 Des** | PDF mewajibkan rsync + SSH key-based ke direktori/user/VM lain. Jadwal 6 jam tetap (alasan K11 lama masih berlaku). Retensi "14 arsip" dihapus karena rsync bersifat inkremental |
+| K11 † | Backup tiap 6 jam (`30 */6 * * *`) dengan **`rsync` via SSH key** ke user `wfbackup` | Disetujui 4 Des (berubah 3 Des) | PDF mewajibkan rsync + SSH key-based ke direktori/user/VM lain. Jadwal 6 jam tetap (alasan K11 lama masih berlaku). Retensi "14 arsip" dihapus karena rsync bersifat inkremental |
 | K12 | Semua script memakai `LC_ALL=C` | Disetujui 2 Des | `date +%b` → `Dec` sesuai log Apache; desimal titik |
 | K13 | Satu `RUN_DATE` per run | Disetujui 2 Des | Run lintas tengah malam tidak terpecah |
-| K14 † | Folder hasil bersih bernama **`data/clean/`** (bukan `processed`) | **Baru 3 Des** | Nama persis dari PDF |
-| K15 † | Arsip data lama: folder raw + clean > **3 hari** → `data/archive/YYYY-MM-DD.tar.gz` | **Baru 3 Des** | PDF: "mengarsipkan data lama (tar/gzip)". 3 hari (bukan 7) supaya arsip sudah ada sebelum demo 14 Des |
-| K16 † | CSV bersih disalin ke `/var/www/html/datasets/` untuk diunduh | **Baru 3 Des** | PDF: tautan unduh dataset. Folder `data/` tetap privat (R12) |
-| K17 † | Tag versi semver di `main` (`v0.1.0` … `v1.0.0`) | **Baru 3 Des** | PDF: tagging versi |
-| K18 † | Resource dicatat dari `top -b -n 1` + `ps` | **Baru 3 Des** | PDF menyebut `ps`/`top` secara eksplisit |
-| K19 † | Script mode **`700`** (sebelumnya `750`) | **Baru 3 Des** | PDF: **hanya** user pipeline yang boleh mengeksekusi |
-| K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | **Baru 3 Des** | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
+| K14 † | Folder hasil bersih bernama **`data/clean/`** (bukan `processed`) | Disetujui 4 Des (baru 3 Des) | Nama persis dari PDF |
+| K15 † | Arsip data lama: folder raw + clean > **3 hari** → `data/archive/YYYY-MM-DD.tar.gz` | Disetujui 4 Des (baru 3 Des) | PDF: "mengarsipkan data lama (tar/gzip)". 3 hari (bukan 7) supaya arsip sudah ada sebelum demo 14 Des |
+| K16 † | CSV bersih disalin ke `/var/www/html/datasets/` untuk diunduh | Disetujui 4 Des (baru 3 Des) | PDF: tautan unduh dataset. Folder `data/` tetap privat (R12) |
+| K17 † | Tag versi semver di `main` (`v0.1.0` … `v1.0.0`) | Disetujui 4 Des (baru 3 Des) | PDF: tagging versi |
+| K18 † | Resource dicatat dari `top -b -n 1` + `ps` | Disetujui 4 Des (baru 3 Des) | PDF menyebut `ps`/`top` secara eksplisit |
+| K19 † | Script mode **`700`** (sebelumnya `750`) | Disetujui 4 Des (baru 3 Des) | PDF: **hanya** user pipeline yang boleh mengeksekusi |
+| K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | Disetujui 4 Des (baru 3 Des) | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -470,7 +470,7 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 
 ## 11. Yang masih terbuka
 
-- [ ] Tim menyetujui perubahan v2 (K5, K6, K11, K14–K20).
+- [x] Perubahan v2 (K5, K6, K11, K14–K20) disetujui 4 Des.
 - [ ] Favian: `git pull` via cron atau manual.
 - [ ] K2 nama proyek.
 - [ ] Uji API dan format `top` di **VM Debian** (Fase 2).
