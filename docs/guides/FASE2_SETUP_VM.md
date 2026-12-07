@@ -199,6 +199,7 @@ curl -s http://localhost | grep -o '<title>.*</title>'
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
+| `Site 000-web already disabled` | Situs sudah nonaktif sebelumnya (`sites-enabled/` kosong) | Tidak perlu tindakan |
 | `ERROR: Site 000-web does not exist!` | Nama tidak cocok | Lihat nama persis dengan `ls /etc/apache2/sites-enabled/`, tulis tanpa `.conf` |
 | `configtest` gagal | Salah ketik di file vhost | Baca baris yang ditunjuk; bandingkan dengan file di repo |
 | Halaman masih `favian010.local` | Browser cache / reload belum jalan | `sudo systemctl reload apache2`; buka dengan Ctrl+F5 |
@@ -267,7 +268,7 @@ Isi setelah selesai, lalu tempel output terminal penting (screenshot) di `docs/r
 | 4. Paket terpasang | ✅ curl 8.14.1, jq 1.7, git 2.47.3, Apache 2.4.71, rsync 3.5.0, nc OpenBSD; cron & ssh aktif | ⬜ | ⬜ |
 | 5. API OK + `jq` 24 baris | ✅ `true`; `transpose` benar | ⬜ | ⬜ |
 | 6. Apache 200 + log `combined` | ✅ Apache jalan, log `combined` OK | ⬜ | ⬜ |
-| 6c. Virtual host WeatherFlow | 🟨 file `config/apache/weatherflow.conf` siap; belum dipasang di VM | — | — |
+| 6c. Virtual host WeatherFlow | ✅ `default server weatherflow.local`; dari Windows `http://192.168.26.10` → HTTP 200, 10703 byte | — | — |
 | 6b. Output `top`/`ps` disimpan | — | — | ✅ (7 Des) |
 | 7. Git + SSH key + hook aktif | ✅ SSH OK, clone `~/weatherflow`, `core.hooksPath` = `hooks` | ⬜ | ⬜ |
 | 8. Akses dashboard dari Windows | ✅ Host-Only `http://192.168.26.10` → HTTP 200 (K21) | — | — |
