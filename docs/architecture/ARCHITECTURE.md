@@ -41,9 +41,11 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K15 † | Arsip data lama: folder raw + clean > **3 hari** → `data/archive/YYYY-MM-DD.tar.gz` | Disetujui 4 Des (baru 3 Des) | PDF: "mengarsipkan data lama (tar/gzip)". 3 hari (bukan 7) supaya arsip sudah ada sebelum demo 14 Des |
 | K16 † | CSV bersih disalin ke `/var/www/html/datasets/` untuk diunduh | Disetujui 4 Des (baru 3 Des) | PDF: tautan unduh dataset. Folder `data/` tetap privat (R12) |
 | K17 † | Tag versi semver di `main` (`v0.1.0` … `v1.0.0`) | Disetujui 4 Des (baru 3 Des) | PDF: tagging versi |
-| K18 † | Resource dicatat dari `top -b -n 1` + `ps` | Disetujui 4 Des (baru 3 Des) | PDF menyebut `ps`/`top` secara eksplisit |
+| K18 † | Resource dicatat dari `top` (iterasi kedua `top -b -n 2 -d 1`, revisi 7 Des) + `ps` | Disetujui 4 Des (baru 3 Des) | PDF menyebut `ps`/`top` secara eksplisit |
 | K19 † | Script mode **`700`** (sebelumnya `750`) | Disetujui 4 Des (baru 3 Des) | PDF: **hanya** user pipeline yang boleh mengeksekusi |
 | K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | Disetujui 4 Des (baru 3 Des) | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
+| K21 | Dashboard diakses lewat **Host-Only `http://192.168.26.10`** (bukan NAT port forwarding) | Disetujui 7 Des | Adapter Host-Only sudah ada dan terbukti HTTP 200 dari Windows; tidak bergantung pada jaringan luar |
+| K22 | Virtual host khusus `config/apache/weatherflow.conf` (DocumentRoot `/var/www/html`, `Options -Indexes`). 4 situs praktikum lama dinonaktifkan dengan `a2dissite` (file tetap ada, bisa diaktifkan lagi) | Disetujui 7 Des | Situs default sebelumnya menunjuk `/var/www/webhtml`, sehingga dashboard tidak akan tampil. Favian mengonfirmasi situs lama tidak dipakai lagi |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -91,6 +93,7 @@ mp-wsoj/
 ├── .gitattributes             ← paksa LF
 ├── config/
 │   ├── weatherflow.conf       ← variabel bersama (§4)                         [Marvin]
+│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin] ✔ draf
 │   └── weatherflow.cron       ← isi crontab                                    [Marvin]
 ├── scripts/
 │   ├── lib/common.sh          ← log, resource (top/ps), error handling         [Marvin]
@@ -226,10 +229,10 @@ timestamp,run_id,phase,load_1m,cpu_idle_pct,mem_used_mib,mem_total_mib,proc_cpu_
 
 | Kolom | Diambil dari |
 |---|---|
-| `load_1m`, `cpu_idle_pct`, `mem_used_mib`, `mem_total_mib` | Header `top -b -n 1` (baris `load average`, `%Cpu(s)`, `MiB Mem`) |
+| `load_1m`, `cpu_idle_pct`, `mem_used_mib`, `mem_total_mib` | **Iterasi kedua** `top -b -n 2 -d 1` (baris `load average`, `%Cpu(s)`, `MiB Mem`). Nilai diambil berdasarkan label, bukan posisi kolom |
 | `proc_cpu_pct`, `proc_mem_pct`, `proc_rss_kb`, `proc_elapsed` | `ps -o %cpu=,%mem=,rss=,etime= -p <PID run_pipeline>` |
 
-Format header `top` perlu dicek di Debian 13 sebelum parsing ditulis (tugas Marvin, Fase 2).
+Format header `top` sudah dicek di Debian 13 (7 Des, VM Marvin). Iterasi pertama `top` memberi `%Cpu(s)` yang tidak stabil, karena itu dipakai iterasi kedua. Baris memori berurutan `total, free, used, buff/cache`.
 
 ### 6.3 `logs/last_run.status` dan `logs/backup.status` (format `KEY=value`)
 
@@ -262,9 +265,10 @@ Filter tanggal: `grep "\[$(date -d "$RUN_DATE" +%d/%b/%Y):" "$WF_APACHE_LOG"` (b
 
 ```
 time,temperature_c,humidity_pct,precipitation_mm,wind_speed_kmh
-2026-12-02T00:00,28.3,79,0.0,7.2
+2026-12-07T00:00,27.8,90,0.10,2.8
 ```
 - Header persis, lalu 24 baris; desimal titik; `null` → field kosong; tanpa tanda kutip; LF; UTF-8.
+- Angka ditulis **sesuai presisi dari API**, tanpa dibulatkan (suhu & angin 1 desimal, kelembapan bilangan bulat, presipitasi 2 desimal). `jq` 1.7 mempertahankan literal angka (terverifikasi 7 Des). Pembulatan hanya di `weather_summary.csv`.
 - Jika fallback: `time` tetap tanggal asli file fallback, dan `source=fallback` di summary.
 - Transformasi inti: `jq -r '.hourly | [.time, .temperature_2m, .relative_humidity_2m, .precipitation, .wind_speed_10m] | transpose[] | @csv'`, lalu dirapikan dengan `sed` (hapus kutip) dan `awk` (format angka, `null` → kosong).
 
@@ -439,8 +443,9 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 | Item | Nilai |
 |---|---|
 | Mesin | Laptop Favian → VM Debian 13 |
-| Jaringan | NAT + port forwarding `127.0.0.1:8080` → `80`; opsional `2222` → `22` |
-| URL dashboard | `http://localhost:8080` |
+| Jaringan | Adapter 1 NAT (internet untuk VM) + Adapter 2 Host-Only `192.168.26.10/24` (akses dari Windows) |
+| URL dashboard | **`http://192.168.26.10`** (Host-Only, adapter `enp0s8` VM ↔ `Ethernet 2` Windows `192.168.26.11`) — K21 |
+| Virtual host Apache | `config/apache/weatherflow.conf` sebagai satu-satunya situs aktif; situs praktikum lama dinonaktifkan — K22 |
 | Zona waktu | `Asia/Jakarta`, NTP aktif |
 | Paket | `apache2 curl jq git cron rsync openssh-server netcat-openbsd iputils-ping dnsutils procps` |
 
