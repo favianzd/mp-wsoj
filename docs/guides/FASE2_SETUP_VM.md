@@ -62,7 +62,9 @@ curl -sS -o /dev/null -w 'HTTP %{http_code} dalam %{time_total}s\n' https://api.
 - Interface (biasanya `enp0s3`) berstatus `UP` dengan IP `10.0.2.15/24`.
 - `default via 10.0.2.2 dev enp0s3`.
 - `getent` menampilkan satu atau lebih alamat IP.
-- `nc` menampilkan `Connection to api.open-meteo.com ... 443 port [tcp/https] succeeded!`
+- `nc` menampilkan `... 443 (https) open` (format pesan bisa berbeda per versi `nc`).
+
+**Temuan 7 Des (VM Favian):** `nc -v` juga menampilkan `DNS fwd/rev mismatch: api.open-meteo.com != customer-api-eu02.open-meteo.com`. Pesan ini **bukan error**. Opsi `-v` melakukan *reverse DNS*, dan nama balik IP server memang berbeda dari nama yang kita minta (umum pada layanan dengan banyak domain). Script `check_network.sh` memakai `nc -z -w 5` **tanpa** `-v` dan hanya membaca exit code (0 = port terbuka).
 - `HTTP 200 dalam 0.xxx s`.
 
 Urutan ini **sama** dengan yang nanti diotomasi oleh `check_network.sh`. Dengan begitu kalian sudah paham logikanya sebelum script ditulis.
@@ -78,7 +80,7 @@ Verifikasi:
 curl --version | head -1
 jq --version
 git --version
-apache2 -v | head -1
+/usr/sbin/apache2 -v | head -1     # apache2 ada di /usr/sbin, bukan di PATH user biasa
 rsync --version | head -1
 nc -h 2>&1 | head -1
 systemctl is-active cron ssh
@@ -116,7 +118,9 @@ Perintah `transpose` inilah inti transformasi yang nanti dipakai Kia. Perhatikan
 1. Kolom waktu diberi tanda kutip oleh `@csv`.
 2. Bagaimana `jq` menulis angka seperti `0.0`: tetap `0.0` atau menjadi `0`. Ini tergantung versi jq dan **belum diverifikasi** di Debian 13. Catat hasilnya di tabel §H.
 
-Keduanya dirapikan di tahap cleaning (misalnya dengan `awk` + `printf "%.1f"`) agar sesuai kontrak CSV (ARCHITECTURE.md §6.5).
+Keduanya dirapikan di tahap cleaning agar sesuai kontrak CSV (ARCHITECTURE.md §6.5).
+
+**Terverifikasi 7 Des (VM Favian, jq 1.7):** `jq` **mempertahankan angka persis seperti di JSON**. Contoh: `0.10` tetap `0.10`, tidak menjadi `0.1` atau `0`. Kolom presipitasi dari API berformat 2 desimal (`0.10`, `2.70`). Jadi yang perlu dibersihkan hanya tanda kutip pada kolom waktu dan nilai `null`.
 
 ### Langkah 6 — Apache
 
@@ -124,9 +128,11 @@ Keduanya dirapikan di tahap cleaning (misalnya dengan `awk` + `printf "%.1f"`) a
 systemctl status apache2 --no-pager | head -5
 curl -sI http://localhost | head -1
 ls -l /var/www/html/
-ls -l /var/log/apache2/
+sudo ls -l /var/log/apache2/      # folder ini root:adm 750, user biasa ditolak
 grep -R "CustomLog" /etc/apache2/sites-enabled/
-tail -n 3 /var/log/apache2/access.log
+grep -R -E "ServerName|DocumentRoot" /etc/apache2/sites-enabled/
+sudo apache2ctl -S                 # menampilkan virtual host DEFAULT
+sudo tail -n 3 /var/log/apache2/access.log
 ```
 **Diharapkan:**
 - `Active: active (running)`.
@@ -134,8 +140,11 @@ tail -n 3 /var/log/apache2/access.log
 - `/var/www/html/index.html` (halaman default Debian) ada.
 - `access.log` dimiliki `root adm` dengan mode `-rw-r-----` (640).
 - `CustomLog ${APACHE_LOG_DIR}/access.log combined`.
+- `apache2ctl -S` menunjukkan virtual host default yang `DocumentRoot`-nya **`/var/www/html`**. Kalau berbeda, catat dan laporkan (lihat temuan di bawah).
 - `tail` menampilkan baris dari request `curl` barusan, kira-kira:
   `127.0.0.1 - - [02/Dec/2026:14:03:11 +0700] "HEAD / HTTP/1.1" 200 255 "-" "curl/8.x"`
+
+**Temuan 7 Des (VM integrasi):** VM masih memiliki virtual host dari praktikum sebelumnya (`000-web.conf`, `favian010.lab`, `favian010.host`, `blog.favian010.local`). Request ke IP VM dilayani oleh situs `favian010.local`, **bukan** `/var/www/html`. Pipeline akan menulis dashboard ke `/var/www/html`, jadi konfigurasi ini **harus diputuskan** sebelum Fase 6 (lihat ARCHITECTURE.md §9).
 
 **Catat:** pemilik `root:adm` dan mode `640` adalah alasan user pipeline nanti dimasukkan ke grup `adm` (risiko T3). Format `combined` adalah dasar parsing `awk` untuk Kia (`$1` IP, `$7` path, `$9` status).
 
@@ -147,11 +156,68 @@ ps -o pid,%cpu,%mem,rss,etime,cmd -p $$
 ```
 **Tujuan:** melihat format asli di Debian 13 sebelum menulis parser `resource_snapshot` (ARCHITECTURE.md §6.2). Simpan output-nya di `docs/reports/`. Perhatikan baris `load average`, `%Cpu(s)`, dan `MiB Mem`.
 
+**Temuan 7 Des (VM Marvin):**
+- `%Cpu(s)` pada iterasi pertama `top -b -n 1` diukur dalam interval yang sangat pendek. Hasilnya tidak stabil (contoh: `15.4 sy`, `15.4 si` pada sistem yang hampir diam). Gunakan `top -b -n 2 -d 1` dan ambil **iterasi kedua**.
+- Urutan baris `MiB Mem` adalah `total, free, used, buff/cache`. Parser harus mencari nilai berdasarkan **label** (`total`, `used`), bukan posisi kolom.
+- Format `ps` (`etime` = `MM:SS`, bisa `HH:MM:SS` atau `D-HH:MM:SS`) sesuai kontrak.
+
+### Langkah 6c — Virtual host WeatherFlow (khusus VM integrasi)
+
+**Tujuan:** membuat `http://192.168.26.10` menampilkan isi `/var/www/html`, folder yang nanti diisi pipeline.
+
+**Konsep:** Apache memilih situs berdasarkan header `Host`. Jika tidak ada `ServerName` yang cocok (misalnya request memakai alamat IP), Apache memakai situs **pertama** sebagai default. Situs default lama (`000-web.conf`) menunjuk `/var/www/webhtml`. Kita menonaktifkan situs lama lalu mengaktifkan satu situs khusus.
+
+```bash
+# 1. Cadangkan konfigurasi Apache sebelum diubah
+sudo cp -a /etc/apache2 ~/apache2-backup-$(date +%F)
+
+# 2. Lihat nama file situs yang aktif, lalu nonaktifkan situs praktikum lama.
+#    Tulis nama tanpa ".conf". File di sites-available TIDAK dihapus.
+ls /etc/apache2/sites-enabled/
+sudo a2dissite 000-web blog.favian010.local favian010.host favian010.lab
+
+# 3. Pasang dan aktifkan virtual host WeatherFlow dari repo
+sudo cp ~/weatherflow/config/apache/weatherflow.conf /etc/apache2/sites-available/
+sudo a2ensite weatherflow
+
+# 4. Uji sintaks, lalu muat ulang tanpa memutus koneksi yang sedang berjalan
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+
+# 5. Verifikasi
+sudo apache2ctl -S
+ls /etc/apache2/sites-enabled/
+curl -s http://localhost | grep -o '<title>.*</title>'
+```
+**Diharapkan:**
+- `configtest` → `Syntax OK`.
+- `apache2ctl -S` → `default server weatherflow.local (/etc/apache2/sites-enabled/weatherflow.conf:...)`.
+- `sites-enabled/` hanya berisi `weatherflow.conf`.
+- Judul halaman → `<title>Apache2 Debian Default Page: It works</title>` (isi `/var/www/html` saat ini).
+
+**Membatalkan (jika perlu):** `sudo a2dissite weatherflow && sudo a2ensite 000-web blog.favian010.local favian010.host favian010.lab && sudo systemctl reload apache2`.
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| `ERROR: Site 000-web does not exist!` | Nama tidak cocok | Lihat nama persis dengan `ls /etc/apache2/sites-enabled/`, tulis tanpa `.conf` |
+| `configtest` gagal | Salah ketik di file vhost | Baca baris yang ditunjuk; bandingkan dengan file di repo |
+| Halaman masih `favian010.local` | Browser cache / reload belum jalan | `sudo systemctl reload apache2`; buka dengan Ctrl+F5 |
+
 ### Langkah 7 — Git
 
 Ikuti `docs/git/GIT_WORKFLOW.md` §2 (identitas, SSH key, clone, `core.hooksPath`). Langkah ini bisa dilakukan setelah Favian membuat repo di GitHub.
 
 ### Langkah 8 — Khusus VM integrasi (laptop Favian)
+
+**Keputusan 7 Des (K21): pakai Host-Only `http://192.168.26.10`.** Port forwarding di bawah **tidak perlu** dibuat; bagian itu disimpan sebagai alternatif.
+
+**Temuan 7 Des:** VM integrasi sudah punya adapter **Host-Only** (`enp0s8`, `192.168.26.10`), dan Windows punya adapter `192.168.26.11`. Dari Windows, `http://192.168.26.10` sudah menjawab HTTP 200. Port forwarding `localhost:8080` belum dibuat. Pilih **salah satu** cara akses (keputusan dicatat di ARCHITECTURE.md §9):
+
+| Cara | Kelebihan | Kekurangan |
+|---|---|---|
+| Host-Only `http://192.168.26.10` | Sudah jalan; tidak bergantung jaringan luar | IP tergantung konfigurasi VirtualBox laptop ini |
+| NAT port forwarding `http://localhost:8080` | URL sama di laptop mana pun | Perlu konfigurasi tambahan (di bawah) |
+
 
 **Port forwarding** agar dashboard bisa dibuka dari browser Windows:
 
@@ -195,12 +261,15 @@ Isi setelah selesai, lalu tempel output terminal penting (screenshot) di `docs/r
 
 | Langkah | Favian (VM integrasi) | Kia | Marvin |
 |---|---|---|---|
-| 1. Debian 13 + sudo | ⬜ | ⬜ | ⬜ |
-| 2. Asia/Jakarta + NTP sinkron | ⬜ | ⬜ | ⬜ |
-| 3. IP, gateway, DNS, `nc` 443, HTTPS | ⬜ | ⬜ | ⬜ |
-| 4. Paket terpasang | ⬜ | ⬜ | ⬜ |
-| 5. API OK + `jq` 24 baris | ⬜ | ⬜ | ⬜ |
-| 6. Apache 200 + log `combined` | ⬜ | ⬜ | ⬜ |
-| 6b. Output `top`/`ps` disimpan | — | — | ⬜ |
-| 7. Git + SSH key + hook aktif | ⬜ | ⬜ | ⬜ |
-| 8. Port forwarding 8080 | ⬜ | — | — |
+| 1. Debian 13 + sudo | ✅ 13.8, kernel 6.12, grup `sudo` | ⬜ | ⬜ |
+| 2. Asia/Jakarta + NTP sinkron | ✅ WIB +0700, synchronized | ⬜ | ⬜ |
+| 3. IP, gateway, DNS, `nc` 443, HTTPS | ✅ HTTP 200 (1,19 s) | ⬜ | ⬜ |
+| 4. Paket terpasang | ✅ curl 8.14.1, jq 1.7, git 2.47.3, Apache 2.4.71, rsync 3.5.0, nc OpenBSD; cron & ssh aktif | ⬜ | ⬜ |
+| 5. API OK + `jq` 24 baris | ✅ `true`; `transpose` benar | ⬜ | ⬜ |
+| 6. Apache 200 + log `combined` | ✅ Apache jalan, log `combined` OK | ⬜ | ⬜ |
+| 6c. Virtual host WeatherFlow | 🟨 file `config/apache/weatherflow.conf` siap; belum dipasang di VM | — | — |
+| 6b. Output `top`/`ps` disimpan | — | — | ✅ (7 Des) |
+| 7. Git + SSH key + hook aktif | ✅ SSH OK, clone `~/weatherflow`, `core.hooksPath` = `hooks` | ⬜ | ⬜ |
+| 8. Akses dashboard dari Windows | ✅ Host-Only `http://192.168.26.10` → HTTP 200 (K21) | — | — |
+
+Sumber: screenshot terminal 7 Des 2026 + uji dari Windows (`curl.exe`, `route print`).
