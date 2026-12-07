@@ -84,9 +84,9 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 
 | ID | Ketentuan Dosen | Rencana Implementasi | Role | Verifikasi | Status |
 |---|---|---|---|---|---|
-| R16 † | Alur branching **(`main`, `dev`, fitur)** [PPT, PDF] | `main` ← `dev` ← `feature/<role>-<topik>`, merge via PR (sebelumnya `develop`, diganti `dev` sesuai dosen) | DO | Riwayat Git: branch fitur, PR, merge dari ketiga anggota | ⬜ |
-| R30 † | **`.gitignore` agar data mentah tidak ikut ter-commit** [PDF] | `.gitignore` mengecualikan `data/`, `logs/`, `backups/` + hook `pre-commit` menolak file tersebut | DO | `git check-ignore data/raw/x` cocok; commit paksa ditolak hook | 🟨 dibuat & diuji di Git Bash Windows (2 Des) |
-| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | ⬜ |
+| R16 † | Alur branching **(`main`, `dev`, fitur)** [PPT, PDF] | `main` ← `dev` ← `feature/<role>-<topik>`, merge via PR (sebelumnya `develop`, diganti `dev` sesuai dosen) | DO | Riwayat Git: branch fitur, PR, merge dari ketiga anggota | 🟨 `main` & `dev` ada di GitHub (3 Des); PR pertama: `feature/do-approve-arch-v2`; belum ada kontribusi Kia & Marvin |
+| R30 † | **`.gitignore` agar data mentah tidak ikut ter-commit** [PDF] | `.gitignore` mengecualikan `data/`, `logs/`, `backups/` + hook `pre-commit` menolak file tersebut | DO | `git check-ignore data/raw/x` cocok; commit paksa ditolak hook | 🟨 dibuat & diuji di Git Bash Windows (2 Des); commit pertama lolos tanpa file runtime/dokumen dosen (3 Des) |
+| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | 🟨 `v0.1.0` ada di GitHub (3 Des); tag milestone berikutnya menyusul |
 | R17 † | **Git hook (`post-merge` atau `post-commit`)** [PPT, PDF] | `post-merge` di VM integrasi (+ `pre-commit` untuk validasi di semua VM) | DO | `git pull` yang membawa perubahan → hook berjalan (terlihat di `logs/deploy.log`) | 🟨 `pre-commit` dibuat & lulus 8 skenario di Git Bash Windows; `post-merge` belum |
 | R18 † | Setiap pembaruan script di **`main`** → **pipeline otomatis dijalankan ulang** dan **memperbarui tampilan** web server [PPT, PDF] | `post-merge` (hanya di `main`) → `deploy.sh` (salin aset web) → `run_pipeline.sh` (ambil data, olah, render ulang) | DO | Ubah script/CSS → merge ke `main` → `git pull` → `pipeline.log` mencatat run baru dan tampilan berubah | ⬜ |
 
