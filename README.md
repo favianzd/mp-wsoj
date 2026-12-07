@@ -59,6 +59,7 @@ docs/      arsitektur, panduan, laporan
 | [TEAM_RESPONSIBILITIES.md](TEAM_RESPONSIBILITIES.md) | Pembagian role |
 | [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) | Fase pengerjaan |
 | [docs/guides/FASE2_SETUP_VM.md](docs/guides/FASE2_SETUP_VM.md) | Setup Debian 13 & Apache |
+| [docs/plan/RENCANA_KERJA.md](docs/plan/RENCANA_KERJA.md) | Jadwal harian H2–H8 per anggota + tautan panduan harian |
 
 ## Atribusi data
 

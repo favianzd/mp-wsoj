@@ -3,7 +3,7 @@
 
 ## Project Status
 
-Current phase: Preparation and Planning.
+Current phase: Phase 3 onward, scheduled day by day in `docs/plan/RENCANA_KERJA.md` (H2–H8, approved 7 Dec 2026). Phase 2 completed on all three VMs.
 
 Deadline:
 - Report: 13 December 2026.
