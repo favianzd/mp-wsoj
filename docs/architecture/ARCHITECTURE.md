@@ -46,6 +46,8 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | Disetujui 4 Des (baru 3 Des) | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
 | K21 | Dashboard diakses lewat **Host-Only `http://192.168.26.10`** (bukan NAT port forwarding) | Disetujui 7 Des | Adapter Host-Only sudah ada dan terbukti HTTP 200 dari Windows; tidak bergantung pada jaringan luar |
 | K22 | Virtual host khusus `config/apache/weatherflow.conf` (DocumentRoot `/var/www/html`, `Options -Indexes`). 4 situs praktikum lama dinonaktifkan dengan `a2dissite` (file tetap ada, bisa diaktifkan lagi) | Disetujui 7 Des | Situs default sebelumnya menunjuk `/var/www/webhtml`, sehingga dashboard tidak akan tampil. Favian mengonfirmasi situs lama tidak dipakai lagi |
+| K23 | `archive_old_data.sh` pindah dari Kia ke **Marvin** | Disetujui 7 Des | Rencana kerja H2–H8: beban Kia 8 script dalam ±8 jam. Arsip adalah perawatan penyimpanan, dekat dengan backup |
+| K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -104,7 +106,7 @@ mp-wsoj/
 │   ├── transform_weather.sh                                                    [Kia]
 │   ├── transform_access_log.sh                                                 [Kia]
 │   ├── render_dashboard.sh                                                     [Kia]
-│   ├── archive_old_data.sh                                                     [Kia]
+│   ├── archive_old_data.sh                                                     [Marvin] (K23)
 │   ├── backup.sh                                                               [Marvin]
 │   ├── restore.sh                                                              [Marvin]
 │   ├── deploy.sh                                                               [Favian]
@@ -119,6 +121,8 @@ mp-wsoj/
 │   ├── weather_fallback.json                                                   [Kia]
 │   └── access_sample.log                                                       [Kia]
 ├── tests/
+│   ├── test_common.sh         ← uji otomatis common.sh                         [Marvin]
+│   └── preview_template.sh    ← preview template + contoh fragmen blok (§6.10)  [Favian]
 └── docs/
 ```
 
@@ -140,8 +144,8 @@ WF_WEB_ROOT="${WF_WEB_ROOT:-/var/www/html}"
 WF_APACHE_LOG="${WF_APACHE_LOG:-/var/log/apache2/access.log}"
 
 # API
-API_BASE_URL="https://api.open-meteo.com/v1/forecast"
-API_HOST="api.open-meteo.com"
+API_HOST="${API_HOST:-api.open-meteo.com}"                 # bisa di-override untuk uji offline (K24)
+API_BASE_URL="${API_BASE_URL:-https://$API_HOST/v1/forecast}"
 API_LATITUDE="-7.25"
 API_LONGITUDE="112.75"
 API_TIMEZONE="Asia/Jakarta"
@@ -204,8 +208,11 @@ RUN_ID="${RUN_ID:-$(date +%Y%m%dT%H%M%S)}"
 | `resource_snapshot <phase>` | Satu baris ke `resource.log` dari `top` + `ps` (§6.2) |
 | `require_cmd jq curl nc ...` | Exit 2 jika ada perintah yang tidak terpasang |
 | `ensure_dir <path>` | `mkdir -p` + cek bisa ditulis; exit 5 jika gagal |
+| `die <kode> <pesan>` | `log_error` lalu `exit <kode>` |
+| `wf_tmpfile <var> <tujuan>` + `wf_commit <tmp> <tujuan> [mode]` | Penulisan atomik: file sementara di folder yang sama, `chmod` (default `640`, web `644`), lalu `mv`. File sementara dibersihkan oleh trap EXIT |
+| `$E_OK` … `$E_BACKUP` | Konstanta kode exit §5.1 |
 
-Sebelum `common.sh` siap, Kia dan Favian boleh memakai **stub**, misalnya `log_info(){ echo "INFO $*" >&2; }`.
+`common.sh` juga memasang `umask 027` (file `640`, folder `750`) dan trap ERR yang mencatat perintah gagal ke log. Uji otomatis: `tests/test_common.sh` (19 pemeriksaan).
 
 ---
 
@@ -294,7 +301,7 @@ top_path,/style.css,40
 - Format Apache **combined**: `$1` IP, `$4` waktu, `$7` path, `$9` status. Baris rusak dilewati dan dicatat sebagai WARN.
 - `top_path` maksimal 5, urut terbanyak (`sort | uniq -c | sort -rn | head -5`). Koma di path → `%2C`.
 
-### 6.8 Arsip — `data/archive/YYYY-MM-DD.tar.gz` (Kia)
+### 6.8 Arsip — `data/archive/YYYY-MM-DD.tar.gz` (Marvin, K23)
 
 1. Pilih tanggal yang folder `raw/DATE` atau `clean/DATE`-nya berumur lebih dari `ARCHIVE_AFTER_DAYS` (dihitung dari **nama folder**, bukan waktu modifikasi file).
 2. `tar -czf archive/DATE.tar.gz -C "$WF_DATA_DIR" raw/DATE clean/DATE` (atomik: tulis `.tmp` lalu `mv`).
@@ -333,7 +340,14 @@ Kegagalan arsip → `WARN`, run tidak ditandai FAIL (bukan tahap inti).
 | `TOP_PATHS` | `<tr>` per path | — |
 | `DATASET_LINKS` | `<li><a href="datasets/DATE/FILE.csv" download>` per tanggal & file, terbaru di atas | `.dataset-list` |
 
-Panel **kesehatan pipeline** (R29) memakai `RUN_STATUS`, `LAST_UPDATED`, `DATA_SOURCE`, `RUN_DURATION`, `FAILED_STEP`, `BACKUP_STATUS`, `BACKUP_AT`. Badge memakai kelas `.status-ok`, `.status-degraded`, `.status-fail`.
+Panel **kesehatan pipeline** (R29) memakai `RUN_STATUS`, `LAST_UPDATED`, `DATA_SOURCE`, `RUN_DURATION`, `FAILED_STEP`, `BACKUP_STATUS`, `BACKUP_AT`. Badge diwarnai oleh CSS dari atribut `data-status="{{RUN_STATUS}}"` / `data-status="{{BACKUP_STATUS}}"` (nilai `OK`, `DEGRADED`, `FAIL`), dan sumber data dari `data-source="{{DATA_SOURCE}}"` (K24). Render cukup mengganti teks.
+
+**Format fragmen blok** (contoh lengkap dan bisa dijalankan: `tests/preview_template.sh`):
+- Penanda blok berdiri sendiri di satu baris; seluruh baris diganti.
+- `TEMP_CHART`: `<div class="bar"><div class="bar-fill" style="height:NN%" title="HH:00 · T °C"></div><span class="bar-label">HH</span></div>` × 24. Tinggi: suhu minimum → 10%, maksimum → 100%.
+- `HOURLY_TABLE`: `<tr><td>HH:00</td><td>suhu</td><td>kelembapan</td><td>presipitasi</td><td>angin</td></tr>` × 24.
+- `STATUS_CODES`: `<tr><td>kode</td><td>jumlah</td></tr>`. `TOP_PATHS`: `<tr><td><code>path-ter-escape</code></td><td>jumlah</td></tr>`.
+- `DATASET_LINKS`: satu `<li>` per tanggal: `<span class="dataset-date">DATE</span>` diikuti `<a href="datasets/DATE/FILE.csv" download>FILE.csv</a>` per file.
 
 **Wajib — keamanan:** nilai dari access log (path) di-*escape* HTML (`&` `<` `>` `"`) sebelum dimasukkan ke halaman (mencegah XSS).
 
@@ -456,12 +470,12 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 | Komponen | Pemilik | Output | Exit | Verifikasi |
 |---|---|---|---|---|
 | `check_network.sh` | Kia | stdout + log | 0/3 | Online → 0; adapter dicabut → 3 + lapisan yang gagal |
-| `fetch_weather.sh` | Kia | `raw/DATE/weather_HHMMSS.json` | 0/3/4 | `jq -e '.hourly.time\|length==24'` |
+| `fetch_weather.sh` | Kia | `raw/DATE/weather_HHMMSS.json` (path di stdout) | 0/3/4 | `jq -e '.hourly.time\|length==24'` |
 | `fetch_access_log.sh` | Kia | `raw/DATE/access.log` | 0/5 | Semua baris bertanggal `RUN_DATE` |
 | `transform_weather.sh` | Kia | `clean/DATE/weather_hourly.csv`, `weather_summary.csv` | 0/4 | 25 baris, kolom seragam, angka dicek manual |
 | `transform_access_log.sh` | Kia | `clean/DATE/access_summary.csv` | 0/5 | Dibandingkan `wc -l`, `sort \| uniq -c` manual |
 | `render_dashboard.sh` | Kia | `index.html`, `datasets/` | 0/5 | Tidak ada `{{`/`BLOCK:` tersisa; tautan CSV bisa diunduh |
-| `archive_old_data.sh` | Kia | `archive/DATE.tar.gz` | 0/5 | `--days 0` → arsip valid, folder asal terhapus |
+| `archive_old_data.sh` | Marvin | `archive/DATE.tar.gz` | 0/5 | `--days 0` → arsip valid, folder asal terhapus |
 | `run_pipeline.sh` | Kia | semua + `last_run.status` | 0/1 | Satu run lengkap tercatat |
 | `lib/common.sh` | Marvin | fungsi | — | Uji tiap fungsi |
 | `setup_system.sh` | Marvin | user, grup, permission, SSH | 0/5 | `ls -l`, `id`, uji `Permission denied` |
