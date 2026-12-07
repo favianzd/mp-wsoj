@@ -1,0 +1,110 @@
+# Rencana Kerja H2–H8 — WeatherFlow
+
+Disetujui: 7 Desember 2026 · Pemilik dokumen: Favian (DevOps Engineer)
+Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–9), kontrak [`ARCHITECTURE.md`](../architecture/ARCHITECTURE.md).
+
+## 1. Latar belakang dan batasan
+
+- Proyek dikerjakan di minggu UAS. Setiap anggota punya **±2 jam per hari**.
+- Waktu coding: H2–H5 (8–11 Des) = **±8 jam per orang**.
+- Target: sistem berjalan **end-to-end pada 11 Des** (H5). H6 dipakai untuk laporan dan gladi.
+- Fase 2 (setup VM) sudah selesai di ketiga VM.
+
+**Cara kerja (pendekatan A):**
+1. Setiap anggota mendapat **panduan harian** berisi kode lengkap yang sudah diuji, penjelasan, output yang diharapkan, verifikasi, dan bahan Q&A.
+2. Anggota memasang kode di VM sendiri, menjalankan uji, memahami isinya, lalu commit dan membuat PR dari branch sendiri.
+3. Kontribusi setiap anggota tercatat di riwayat Git (commit dan PR atas nama sendiri).
+4. Panduan hari berikutnya ditulis **setelah** hasil hari ini masuk, supaya kesalahan tidak terbawa.
+
+---
+
+## 2. Aturan kerja
+
+| Aturan | Isi |
+|---|---|
+| Sesi | ±2 jam per orang per hari. Satu PR per orang per hari |
+| Branch | `feature/<role>-<topik>` dari `dev` terbaru (lihat panduan harian) |
+| Pasangan review | PR **Marvin** → di-review **Kia**. PR **Kia** → di-review **Favian**. PR **Favian** → di-review **Marvin** |
+| Merge | **Reviewer** yang meng-approve langsung menekan **Merge**. Pembuat PR tidak perlu menunggu |
+| Batas review | Semua PR hari itu di-review **sebelum 21.00** |
+| Urutan sesi H2 | Marvin mulai paling awal (Kia membutuhkan `common.sh`) |
+| Jika macet > 20 menit | Kirim pesan ke grup berisi: perintah, output lengkap, langkah panduan |
+| Laporan harian | Kirim ke grup setelah sesi selesai (format §4) |
+| Perubahan kontrak | Tidak mengubah format file/CSV/placeholder tanpa kesepakatan. Lihat ARCHITECTURE.md |
+
+**Perubahan kepemilikan (K23, 7 Des):** `archive_old_data.sh` pindah dari Kia ke **Marvin**. Arsip adalah perawatan penyimpanan dan dekat dengan backup. Kia tetap memegang 7 script.
+
+---
+
+## 3. Jadwal
+
+| Hari | Marvin (SA) | Kia (DE) | Favian (DO) | Tanda selesai hari ini |
+|---|---|---|---|---|
+| **H2** Sel 8 Des | `config/weatherflow.conf`, `lib/common.sh`, `tests/test_common.sh` → PR (**mulai paling awal**). Review PR Favian | Review + merge PR Marvin. `check_network.sh`, `fetch_weather.sh`, `sample/weather_fallback.json` → PR | `web/template.html`, `web/style.css`, `tests/preview_template.sh` → PR. Review + merge PR Kia | 3 PR di `dev`; `test_common.sh` 19/19; fetch menghasilkan JSON 24 jam; preview tampil di VM integrasi |
+| **H3** Rab 9 Des | `scripts/admin/setup_system.sh` (user, grup, permission, SSH backup), `archive_old_data.sh` | `fetch_access_log.sh`, `transform_weather.sh`, `transform_access_log.sh` (+ `sample/access_sample.log`) | `hooks/post-merge`, `scripts/deploy.sh` | 3 CSV terbentuk sesuai §6.5–§6.7; setup_system lolos uji permission; post-merge terpicu di `main` |
+| **H4** Kam 10 Des | `backup.sh`, `restore.sh`, `config/weatherflow.cron` | `render_dashboard.sh`, `run_pipeline.sh` | PR `dev` → `main`; siapkan `/opt/weatherflow` di VM integrasi; run manual pertama | Dashboard asli tampil di `http://192.168.26.10`; backup + restore `diff -r` cocok |
+| **H5** Jum 11 Des | Uji di VM integrasi: permission ditolak, cron jalan sendiri, backup otomatis | Uji data: isi CSV vs perhitungan manual, mode fallback | Uji auto-deploy (merge → tampilan berubah), uji E2E (roadmap fase 8); tag `v1.0.0` | **Target E2E tercapai.** H5 juga buffer untuk komponen yang terlambat |
+| **H6** Sab 12 Des | Bagian laporan SA + screenshot | Bagian laporan DE + screenshot | Gabung laporan, slide, skenario demo 5 menit, gladi | Draf laporan dan slide lengkap; gladi demo sekali |
+| **H7** Min 13 Des | Latihan Q&A bagian sendiri | Latihan Q&A bagian sendiri | **Kumpul laporan** (R21); **code freeze** — tidak ada merge | Laporan terkumpul |
+| **H8** Sen 14 Des | Presentasi 08.00 (10 menit presentasi, 5 menit demo, 5 menit Q&A) | | | |
+
+**Tag versi** (dibuat Favian di `main`, ARCHITECTURE.md §8.1): `v0.2.0` dan `v0.3.0` setelah H3 (ingestion, cleaning), `v0.4.0` dan `v0.5.0` setelah H4 (otomasi, dashboard, deploy), `v1.0.0` di H5. Satu hari boleh menghasilkan lebih dari satu tag, asalkan milestone-nya sudah terbukti.
+
+### Status harian
+
+| Hari | Marvin | Kia | Favian |
+|---|---|---|---|
+| H2 | ⬜ | ⬜ | ⬜ |
+| H3 | ⬜ | ⬜ | ⬜ |
+| H4 | ⬜ | ⬜ | ⬜ |
+| H5 | ⬜ | ⬜ | ⬜ |
+
+---
+
+## 4. Laporan harian (kirim ke grup)
+
+```
+[H2] <Nama>
+Selesai : <file/langkah yang selesai>
+Uji     : <hasil uji utama, contoh "test_common 19/19", "fetch exit 0">
+PR      : <link PR> (status: menunggu review / merged)
+Kendala : <kosong jika tidak ada; jika ada, sertakan perintah + output>
+```
+
+Favian mengirim rangkuman ketiga laporan ke Claude Code. Rangkuman itu dipakai untuk memperbarui status §3 dan membuat panduan hari berikutnya.
+
+---
+
+## 5. Ketergantungan antar komponen
+
+```
+H2  weatherflow.conf + common.sh (Marvin) ──► semua script berikutnya
+H2  template.html (Favian) ─────────────────► H4 render_dashboard.sh (Kia)
+H2  fetch_weather.sh (Kia) ─────────────────► H3 transform_weather.sh (Kia)
+H3  setup_system.sh (Marvin) ───────────────► H4 /opt/weatherflow di VM integrasi (Favian)
+H3  deploy.sh + post-merge (Favian) ────────► H4 PR dev → main memicu deploy
+H3  transform_*.sh (Kia) ───────────────────► H4 render_dashboard.sh, backup.sh
+H4  run_pipeline.sh (Kia) ──────────────────► H4 weatherflow.cron (Marvin), H5 uji E2E
+```
+
+---
+
+## 6. Risiko dan antisipasi
+
+| Risiko | Dampak | Antisipasi |
+|---|---|---|
+| Satu anggota tidak bisa sesi karena ujian | Komponen hari itu mundur | H5 adalah buffer. Kabari grup sehari sebelumnya |
+| `common.sh` terlambat di H2 | Kia tidak bisa menguji script | Marvin mulai paling awal. Jika Marvin terlambat, Kia membaca panduan dan menunggu; Kia **tidak** membuat versi `common.sh` sendiri |
+| PR tertahan menunggu review | Hari berikutnya mulai dari `dev` yang belum lengkap | Batas review 21.00. Reviewer langsung merge |
+| API Open-Meteo mati saat demo | Dashboard kosong | `sample/weather_fallback.json` (H2) + logika fallback di `run_pipeline.sh` (H4). Demo offline bisa dipicu dengan `API_HOST=offline.invalid` |
+| Konflik merge | Waktu habis untuk konflik | Satu file hanya diubah pemiliknya (ARCHITECTURE.md §3) |
+| Anggota menempel kode tanpa memahami | Tidak bisa menjawab Q&A | Setiap panduan punya bagian penjelasan dan contoh jawaban Q&A. Bacakan bagian itu saat H7 |
+
+---
+
+## 7. Panduan harian
+
+| Hari | Marvin | Kia | Favian |
+|---|---|---|---|
+| H2 | [H2_MARVIN.md](../guides/H2_MARVIN.md) | [H2_KIA.md](../guides/H2_KIA.md) | [H2_FAVIAN.md](../guides/H2_FAVIAN.md) |
+| H3 | ditulis setelah hasil H2 | ditulis setelah hasil H2 | ditulis setelah hasil H2 |

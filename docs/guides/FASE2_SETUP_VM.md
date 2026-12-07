@@ -262,15 +262,15 @@ Isi setelah selesai, lalu tempel output terminal penting (screenshot) di `docs/r
 
 | Langkah | Favian (VM integrasi) | Kia | Marvin |
 |---|---|---|---|
-| 1. Debian 13 + sudo | ✅ 13.8, kernel 6.12, grup `sudo` | ⬜ | ⬜ |
-| 2. Asia/Jakarta + NTP sinkron | ✅ WIB +0700, synchronized | ⬜ | ⬜ |
-| 3. IP, gateway, DNS, `nc` 443, HTTPS | ✅ HTTP 200 (1,19 s) | ⬜ | ⬜ |
-| 4. Paket terpasang | ✅ curl 8.14.1, jq 1.7, git 2.47.3, Apache 2.4.71, rsync 3.5.0, nc OpenBSD; cron & ssh aktif | ⬜ | ⬜ |
-| 5. API OK + `jq` 24 baris | ✅ `true`; `transpose` benar | ⬜ | ⬜ |
-| 6. Apache 200 + log `combined` | ✅ Apache jalan, log `combined` OK | ⬜ | ⬜ |
+| 1. Debian 13 + sudo | ✅ 13.8, kernel 6.12, grup `sudo` | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
+| 2. Asia/Jakarta + NTP sinkron | ✅ WIB +0700, synchronized | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
+| 3. IP, gateway, DNS, `nc` 443, HTTPS | ✅ HTTP 200 (1,19 s) | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
+| 4. Paket terpasang | ✅ curl 8.14.1, jq 1.7, git 2.47.3, Apache 2.4.71, rsync 3.5.0, nc OpenBSD; cron & ssh aktif | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
+| 5. API OK + `jq` 24 baris | ✅ `true`; `transpose` benar | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
+| 6. Apache 200 + log `combined` | ✅ Apache jalan, log `combined` OK | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
 | 6c. Virtual host WeatherFlow | ✅ `default server weatherflow.local`; dari Windows `http://192.168.26.10` → HTTP 200, 10703 byte | — | — |
 | 6b. Output `top`/`ps` disimpan | — | — | ✅ (7 Des) |
-| 7. Git + SSH key + hook aktif | ✅ SSH OK, clone `~/weatherflow`, `core.hooksPath` = `hooks` | ⬜ | ⬜ |
+| 7. Git + SSH key + hook aktif | ✅ SSH OK, clone `~/weatherflow`, `core.hooksPath` = `hooks` | ✅ (dilaporkan 7 Des) | ✅ (dilaporkan 7 Des) |
 | 8. Akses dashboard dari Windows | ✅ Host-Only `http://192.168.26.10` → HTTP 200 (K21) | — | — |
 
 Sumber: screenshot terminal 7 Des 2026 + uji dari Windows (`curl.exe`, `route print`).

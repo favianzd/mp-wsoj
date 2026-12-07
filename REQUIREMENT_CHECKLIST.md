@@ -57,7 +57,7 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 | R06 | Format **CSV bersih** [PPT, PDF] | `weather_hourly.csv`, `weather_summary.csv`, `access_summary.csv` (kontrak di ARCHITECTURE §6) | DE | Jumlah kolom seragam (`awk -F, '{print NF}' \| sort -u` → 1 nilai) | ⬜ |
 | R07 | **Ringkasan statistik sederhana** [PPT, PDF] | Cuaca: min/max/rata-rata suhu, total hujan, dll. Log: total request, IP unik, status code, top path | DE | Angka dicocokkan dengan perhitungan manual | ⬜ |
 | R08 † | Simpan terstruktur per tanggal: **`data/raw/YYYY-MM-DD/` dan `data/clean/YYYY-MM-DD/`** [PPT, PDF] | Persis nama folder dari dosen (sebelumnya kita memakai `processed`, sekarang diganti `clean`) | DE | `ls data/raw data/clean` menunjukkan folder per tanggal | ⬜ |
-| R25 † | **Mengarsipkan data lama (`tar`/`gzip`)** [PDF] | `archive_old_data.sh`: folder tanggal lebih tua dari N hari → `data/archive/YYYY-MM-DD.tar.gz`, cek isi arsip (`tar -tzf`), baru hapus folder asal | DE | Arsip terbentuk, isinya bisa dibaca, folder asal hilang hanya setelah arsip valid | ⬜ |
+| R25 † | **Mengarsipkan data lama (`tar`/`gzip`)** [PDF] | `archive_old_data.sh`: folder tanggal lebih tua dari N hari → `data/archive/YYYY-MM-DD.tar.gz`, cek isi arsip (`tar -tzf`), baru hapus folder asal | SA | Arsip terbentuk, isinya bisa dibaca, folder asal hilang hanya setelah arsip valid | ⬜ |
 
 ### B3. Otomatisasi, Keamanan & Backup — *(Process, Permission & SSH)*
 
