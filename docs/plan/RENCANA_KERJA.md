@@ -54,7 +54,7 @@ Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–
 
 | Hari | Marvin | Kia | Favian |
 |---|---|---|---|
-| H2 | ⬜ | ⬜ | ⬜ |
+| H2 | ✅ PR #4: `test_common` 19/19 | ✅ PR #6: ingest + fallback (24 jam, 8 Des) | ✅ PR #5: preview OK; review PR #6 diuji ulang di VM integrasi (fetch exit 0, tanggal 2031 exit 4, tanpa `.tmp`) |
 | H3 | ⬜ | ⬜ | ⬜ |
 | H4 | ⬜ | ⬜ | ⬜ |
 | H5 | ⬜ | ⬜ | ⬜ |
@@ -108,3 +108,5 @@ H4  run_pipeline.sh (Kia) ──────────────────
 |---|---|---|---|
 | H2 | [H2_MARVIN.md](../guides/H2_MARVIN.md) | [H2_KIA.md](../guides/H2_KIA.md) | [H2_FAVIAN.md](../guides/H2_FAVIAN.md) |
 | H3 | ditulis setelah hasil H2 | ditulis setelah hasil H2 | ditulis setelah hasil H2 |
+
+**Catatan H2 (8 Des):** isi `dev` setelah PR #3–#6 sama persis dengan file yang diuji. Panduan H2_FAVIAN tidak memuat langkah mode pengembangan (`WF_HOME`), sehingga `fetch_weather.sh` di VM Favian gagal dengan exit 5. Panduan sudah diperbaiki dan uji ulang lolos (8 Des 22.12). Panduan berikutnya selalu memuat pengecekan `WF_HOME`.
