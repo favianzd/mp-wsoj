@@ -16,7 +16,7 @@ Rencana lengkap: [`docs/plan/RENCANA_KERJA.md`](../plan/RENCANA_KERJA.md)
 
 | Langkah | Perkiraan waktu |
 |---|---|
-| 0. Pastikan PR rencana ini di-merge | 5 menit |
+| 0. PR rencana + mode pengembangan | 10 menit |
 | 1. Template, CSS, preview | 30 menit |
 | 2. Cek tampilan di VM integrasi | 15 menit |
 | 3. Commit, push, PR | 10 menit |
@@ -29,6 +29,20 @@ Rencana lengkap: [`docs/plan/RENCANA_KERJA.md`](../plan/RENCANA_KERJA.md)
 
 Dokumen ini dan panduan Kia/Marvin ada di PR `feature/do-rencana-h2`. Minta Marvin atau Kia meng-approve PR itu **sebelum sesi H2 dimulai**. Selama PR belum di-merge, mereka bisa membuka panduan langsung dari branch:
 `https://github.com/favianzd/mp-wsoj/blob/feature/do-rencana-h2/docs/guides/H2_KIA.md` (ganti nama file untuk Marvin).
+
+**Mode pengembangan (sekali saja, wajib sebelum Langkah 4).** Script pipeline menulis ke `$WF_HOME`. Tanpa variabel ini, script memakai `/opt/weatherflow`, yang baru dibuat pada H4. Akibatnya `fetch_weather.sh` gagal dengan exit 5.
+```bash
+cat >> ~/.bashrc <<'WF_EOF'
+# WeatherFlow — mode pengembangan (ARCHITECTURE.md §4)
+export WF_HOME="$HOME/weatherflow"
+export WF_WEB_ROOT="$HOME/weatherflow/tmp/www"
+WF_EOF
+source ~/.bashrc
+echo "$WF_HOME"
+```
+**Diharapkan:** `/home/favian/weatherflow`.
+
+> **CATATAN:** Variabel ini hanya berlaku untuk user `favian`. Pipeline asli di VM integrasi berjalan sebagai user `weatherflow` (mulai H4) dan tetap memakai `/opt/weatherflow`.
 
 ---
 
@@ -560,6 +574,8 @@ Jika semua tercentang: **Approve** → **Merge pull request**. Lalu `git switch 
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
+| `common.sh: PERINGATAN: /opt/weatherflow/logs tidak bisa ditulis` dan `tidak bisa membuat folder /opt/weatherflow/...` (exit 5) | `WF_HOME` belum di-set | Jalankan blok **Mode pengembangan** di Langkah 0, lalu ulangi perintah |
+| `find: 'data': No such file or directory` | Belum ada run yang berhasil menulis `data/` | Sama seperti baris di atas |
 | `preview: GAGAL, masih ada yang belum terisi` | Ada placeholder baru di template tanpa nilai contoh | Tambahkan nilai ke `VALUES` di `preview_template.sh`, atau perbaiki salah ketik nama placeholder |
 | `preview: blok tidak dikenal: NAMA` | Penanda blok salah ketik | Samakan dengan daftar blok di ARCHITECTURE.md §6.10 |
 | Halaman tampil tanpa gaya | `style.css` tidak ikut tersalin | Ulangi Langkah 2.1 |
