@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# post-merge — dijalankan Git otomatis setelah merge berhasil, termasuk setelah `git pull`.
+# Pemilik: Favian (DevOps Engineer). Kontrak: docs/architecture/ARCHITECTURE.md §8.2.
+#
+# Deploy hanya terjadi jika DUA syarat terpenuhi:
+#   1. branch aktif = main            (override uji: WF_DEPLOY_BRANCH)
+#   2. user = weatherflow (VM integrasi; override uji: WF_DEPLOY_USER)
+# Di VM pengembangan anggota, hook ini hanya mencetak satu baris lalu selesai.
+# Exit code hook ini tidak membatalkan merge (merge sudah terjadi sebelum hook jalan).
+set -uo pipefail
+
+deploy_branch="${WF_DEPLOY_BRANCH:-main}"
+deploy_user="${WF_DEPLOY_USER:-weatherflow}"
+branch="$(git rev-parse --abbrev-ref HEAD)"
+
+if [[ "$branch" != "$deploy_branch" ]]; then
+    echo "post-merge: branch '$branch' bukan '$deploy_branch', deploy dilewati"
+    exit 0
+fi
+if [[ "$(id -un)" != "$deploy_user" ]]; then
+    echo "post-merge: user '$(id -un)' bukan '$deploy_user', deploy dilewati"
+    exit 0
+fi
+
+repo_dir="$(git rev-parse --show-toplevel)"
+echo "post-merge: branch '$branch' diperbarui, menjalankan scripts/deploy.sh"
+"$repo_dir/scripts/deploy.sh"
+rc=$?
+echo "post-merge: deploy selesai (exit $rc), lihat logs/deploy.log"
+exit "$rc"
