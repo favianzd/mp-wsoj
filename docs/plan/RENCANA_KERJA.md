@@ -48,7 +48,7 @@ Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–
 | **H7** Min 13 Des | Latihan Q&A bagian sendiri | Latihan Q&A bagian sendiri | **Kumpul laporan** (R21); **code freeze** — tidak ada merge | Laporan terkumpul |
 | **H8** Sen 14 Des | Presentasi 08.00 (10 menit presentasi, 5 menit demo, 5 menit Q&A) | | | |
 
-**Tag versi** (dibuat Favian di `main`, ARCHITECTURE.md §8.1): `v0.2.0` dan `v0.3.0` setelah H3 (ingestion, cleaning), `v0.4.0` dan `v0.5.0` setelah H4 (otomasi, dashboard, deploy), `v1.0.0` di H5. Satu hari boleh menghasilkan lebih dari satu tag, asalkan milestone-nya sudah terbukti.
+**Tag versi** (dibuat Favian, ARCHITECTURE.md §8.1): dibuat di H4 setelah PR `dev` → `main` di-merge. Setiap tag dipasang pada merge commit milestone-nya, yang sudah menjadi bagian riwayat `main`: `v0.2.0` (PR ingest H2), `v0.3.0` (PR transform + arsip H3), `v0.4.0` dan `v0.5.0` (PR H4). `v1.0.0` di H5 setelah uji E2E.
 
 ### Status harian
 
@@ -107,6 +107,48 @@ H4  run_pipeline.sh (Kia) ──────────────────
 | Hari | Marvin | Kia | Favian |
 |---|---|---|---|
 | H2 | [H2_MARVIN.md](../guides/H2_MARVIN.md) | [H2_KIA.md](../guides/H2_KIA.md) | [H2_FAVIAN.md](../guides/H2_FAVIAN.md) |
-| H3 | ditulis setelah hasil H2 | ditulis setelah hasil H2 | ditulis setelah hasil H2 |
+| H3 | [H3_MARVIN.md](../guides/H3_MARVIN.md) | [H3_KIA.md](../guides/H3_KIA.md) | [H3_FAVIAN.md](../guides/H3_FAVIAN.md) |
+| H4 | ditulis setelah hasil H3 | ditulis setelah hasil H3 | ditulis setelah hasil H3 |
 
 **Catatan H2 (8 Des):** isi `dev` setelah PR #3–#6 sama persis dengan file yang diuji. Panduan H2_FAVIAN tidak memuat langkah mode pengembangan (`WF_HOME`), sehingga `fetch_weather.sh` di VM Favian gagal dengan exit 5. Panduan sudah diperbaiki dan uji ulang lolos (8 Des 22.12). Panduan berikutnya selalu memuat pengecekan `WF_HOME`.
+
+---
+
+## 8. Screenshot wajib untuk laporan
+
+Dosen mewajibkan "Dokumentasi hasil (langkah kerja dan koding)" (R20), tanpa jumlah screenshot tertentu. Daftar ini berisi **23 screenshot** (24 gambar). Setiap screenshot membuktikan minimal satu ketentuan dosen. Di panduan harian, setiap screenshot ditandai **📸 Sxx**.
+
+**Aturan:**
+1. Satu gambar memuat **perintah dan output-nya**. Perbesar font terminal dan potong bagian yang tidak perlu.
+2. Ambil **saat mengerjakan**, bukan di H6. Output seperti log cron jam tertentu sulit dibuat ulang.
+3. Nama file: `Sxx_<nama>_<isi>.png`, misalnya `S03_kia_fetch_access_log.png`. Simpan di folder bersama tim untuk laporan.
+4. Jangan tampilkan isi kunci privat SSH, token, atau email.
+5. Kode tidak di-screenshot. Di laporan, tampilkan potongan kode penting sebagai teks, dan rujuk kode lengkap ke repo GitHub.
+
+| ID | Hari | Pemilik | Isi layar | Ketentuan |
+|---|---|---|---|---|
+| S01 | H2 | Kia | `check_network.sh` ONLINE (exit 0) dan OFFLINE dengan `API_HOST=offline.invalid` (exit 3) | R01 |
+| S02 | H2 | Kia | `fetch_weather.sh` exit 0 + path JSON di `data/raw/<tanggal>/` | R03 |
+| S03 | H3 | Kia | `fetch_access_log.sh` exit 0 + 3 baris log bertanggal hari ini | R04 |
+| S04 | H3 | Kia | `weather_hourly.csv` (header + 3 baris), jumlah kolom `25 5`, `weather_summary.csv`, dan perhitungan manual awk | R05, R06, R07 |
+| S05 | H3 | Kia | `access_summary.csv` + hasil manual `sort \| uniq -c` | R05, R07 |
+| S06 | H3 | Marvin | `setup_system.sh` bagian verifikasi (SSH tanpa password, `id weatherflow`, `ls -ld`) | R12, R26 |
+| S07 | H3 | Marvin | 4× `Permission denied` sebagai user biasa + `sudo -u weatherflow` berhasil | R12 |
+| S08 | H3 | Marvin | Log arsip, folder lama hilang, isi `tar -tzf` | R25 |
+| S09 | H3 | Favian | `pre-commit` menolak file `data/` (dipaksa `git add -f`) dan script ber-syntax error | R30 |
+| S10 | H4 | Marvin | `backup.sh` lewat rsync tanpa prompt password + isi `backup.status` | R13, R26 |
+| S11 | H4 | Marvin | `restore.sh` ke folder uji + `diff -r` tanpa perbedaan | R13 |
+| S12 | H4 | Marvin | `sudo crontab -u weatherflow -l` | R09 |
+| S13 | H4 | Kia | Output `run_pipeline.sh` (urutan network → fetch → transform → render) + `last_run.status` | R02, R10 |
+| S14 | H4 | Favian | Dashboard satu halaman penuh dari browser Windows (`http://192.168.26.10`) | R14, R15, R27 |
+| S15 | H4 | Favian | `git pull origin main` sebagai `weatherflow` → `post-merge` → `deploy.log` + run baru di `pipeline.log` | R17, R18 |
+| S16 | H4 | Favian | Tampilan sebelum dan sesudah perubahan CSS lewat `main` (2 gambar) | R18 |
+| S17 | H4 | Favian | `git log --graph --oneline` + daftar PR di GitHub | R16 |
+| S18 | H5 | Marvin | `pipeline.log` berisi run dari cron di jam berurutan, tanpa dijalankan manual | R09, R10 |
+| S19 | H5 | Marvin | `resource.log` (kolom dari `top` dan `ps`) | R11 |
+| S20 | H5 | Kia | Struktur folder `data/raw`, `data/clean`, `data/archive` per tanggal | R08, R25 |
+| S21 | H5 | Kia | Dashboard saat run gagal/fallback: panel kesehatan `FAIL`/`DEGRADED` dan tahap yang gagal | R29 |
+| S22 | H5 | Favian | Klik tautan unduh CSV di dashboard → file terbuka dan isinya benar | R28 |
+| S23 | H5 | Favian | `git tag -n` + halaman Tags di GitHub | R31 |
+
+S01 dan S02 boleh memakai screenshot review H2 di VM integrasi (terminal Favian, 8 Des), karena isinya sama.

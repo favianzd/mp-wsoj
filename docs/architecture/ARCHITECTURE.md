@@ -48,6 +48,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K22 | Virtual host khusus `config/apache/weatherflow.conf` (DocumentRoot `/var/www/html`, `Options -Indexes`). 4 situs praktikum lama dinonaktifkan dengan `a2dissite` (file tetap ada, bisa diaktifkan lagi) | Disetujui 7 Des | Situs default sebelumnya menunjuk `/var/www/webhtml`, sehingga dashboard tidak akan tampil. Favian mengonfirmasi situs lama tidak dipakai lagi |
 | K23 | `archive_old_data.sh` pindah dari Kia ke **Marvin** | Disetujui 7 Des | Rencana kerja H2–H8: beban Kia 8 script dalam ±8 jam. Arsip adalah perawatan penyimpanan, dekat dengan backup |
 | K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
+| K25 | Rincian H3: `fetch_access_log.sh` juga membaca `access.log.1`; `transform_weather.sh` menerima path JSON (argumen) dan `DATA_SOURCE` (env), kolom `date` ringkasan = tanggal data; script yang di-source (`lib/`) bermode `600`; clone deploy memakai `core.fileMode false`; `post-merge` hanya deploy jika branch `main` **dan** user `weatherflow`; `run_pipeline.sh` mengunci dengan `flock -w "${WF_LOCK_WAIT:-0}"` | Disetujui 8 Des | Rotasi log tengah hari; fallback memakai file lain; `git pull` tidak terhalang mode `700`; anggota lain tidak ikut men-deploy; deploy menunggu run cron |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -362,6 +363,7 @@ Output `$WF_WEB_ROOT/index.html` ditulis atomik.
 | Objek | Pemilik | Mode | Alasan |
 |---|---|---|---|
 | `/opt/weatherflow/scripts/**/*.sh`, `hooks/*` | `weatherflow:weatherflow` | **`700`** | PDF: hanya user pipeline yang boleh mengeksekusi |
+| `/opt/weatherflow/scripts/lib/*.sh` (di-source, tidak dieksekusi) | `weatherflow:weatherflow` | `600` | Hanya pemilik yang boleh membaca (K25) |
 | `/opt/weatherflow/data/**` | `weatherflow:weatherflow` | dir `750`, file `640` | PDF: hanya user pipeline yang boleh menulis |
 | `/opt/weatherflow/logs/**` | `weatherflow:weatherflow` | dir `750`, file `640` | Log bisa berisi IP pengunjung |
 | `/var/www/html/` (+ `datasets/`) | `weatherflow:www-data` | dir `755`, file `644` | Apache (`www-data`) hanya perlu membaca |
