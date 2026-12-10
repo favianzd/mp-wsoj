@@ -49,8 +49,8 @@ git log --oneline -1               # merge PR panduan H4
 2. Judul: `release: H2–H3 (ingest, transform, arsip, deploy hook)`.
 3. Deskripsi:
    ```
-   Rilis isi dev ke main: PR #3–#11 (ingest, template dashboard, common.sh,
-   transform, arsip, setup_system, deploy hook). Semua sudah di-review di dev.
+   Rilis isi dev ke main: PR #3–#12 (ingest, template dashboard, common.sh,
+   transform, arsip, setup_system, deploy hook, panduan). Semua sudah di-review di dev.
    Merge dengan "Create a merge commit" (bukan squash/rebase), supaya tag
    v0.2.0 dan v0.3.0 bisa dipasang di merge commit PR #6 dan #11.
    ```
