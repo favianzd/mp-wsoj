@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  template.html - kerangka dashboard WeatherFlow.
+  Pemilik: Favian (DevOps Engineer). Diisi oleh scripts/render_dashboard.sh (Kia).
+  Kontrak placeholder dan blok: docs/architecture/ARCHITECTURE.md bagian 6.10.
+  Tanpa JavaScript (K7).
+  PERHATIAN: jangan menulis contoh placeholder atau penanda blok di komentar ini,
+  karena render akan menggantinya juga.
+-->
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Muat ulang halaman tiap 5 menit, tanpa JavaScript. Pipeline jalan tiap jam. -->
+    <meta http-equiv="refresh" content="300">
+    <title>WeatherFlow — {{LOCATION_NAME}}</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+        <div>
+            <h1>WeatherFlow</h1>
+            <p class="subtitle">Data cuaca per jam {{LOCATION_NAME}} &amp; statistik server</p>
+        </div>
+        <div class="header-meta">
+            <span class="badge" data-status="{{RUN_STATUS}}">Pipeline {{RUN_STATUS}}</span>
+            <span class="muted">Diperbarui {{LAST_UPDATED}}</span>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <section class="section">
+        <h2>Ringkasan cuaca hari ini</h2>
+        <div class="cards">
+            <div class="card"><span class="card-label">Suhu minimum</span><span class="card-value">{{TEMP_MIN}}<small> &deg;C</small></span></div>
+            <div class="card"><span class="card-label">Suhu maksimum</span><span class="card-value">{{TEMP_MAX}}<small> &deg;C</small></span></div>
+            <div class="card"><span class="card-label">Suhu rata-rata</span><span class="card-value">{{TEMP_AVG}}<small> &deg;C</small></span></div>
+            <div class="card"><span class="card-label">Kelembapan rata-rata</span><span class="card-value">{{HUMIDITY_AVG}}<small> %</small></span></div>
+            <div class="card"><span class="card-label">Total presipitasi</span><span class="card-value">{{PRECIP_TOTAL}}<small> mm</small></span></div>
+            <div class="card"><span class="card-label">Angin maksimum</span><span class="card-value">{{WIND_MAX}}<small> km/jam</small></span></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Suhu per jam (&deg;C)</h2>
+        <div class="panel">
+            <div class="chart" role="img" aria-label="Grafik batang suhu per jam">
+<!-- BLOCK:TEMP_CHART -->
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Data per jam</h2>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Jam</th><th>Suhu (&deg;C)</th><th>Kelembapan (%)</th><th>Presipitasi (mm)</th><th>Angin (km/jam)</th></tr>
+                </thead>
+                <tbody>
+<!-- BLOCK:HOURLY_TABLE -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Akses web server hari ini</h2>
+        <div class="cards cards-2">
+            <div class="card"><span class="card-label">Total request</span><span class="card-value">{{TOTAL_REQUESTS}}</span></div>
+            <div class="card"><span class="card-label">IP unik</span><span class="card-value">{{UNIQUE_IPS}}</span></div>
+        </div>
+        <div class="grid-2">
+            <div class="panel">
+                <h3>Kode status HTTP</h3>
+                <table>
+                    <thead><tr><th>Kode</th><th>Jumlah</th></tr></thead>
+                    <tbody>
+<!-- BLOCK:STATUS_CODES -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel">
+                <h3>Path terbanyak (top 5)</h3>
+                <table>
+                    <thead><tr><th>Path</th><th>Jumlah</th></tr></thead>
+                    <tbody>
+<!-- BLOCK:TOP_PATHS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="section grid-2">
+        <div class="panel">
+            <h3>Kesehatan pipeline</h3>
+            <dl class="facts">
+                <dt>Status run terakhir</dt><dd><span class="badge" data-status="{{RUN_STATUS}}">{{RUN_STATUS}}</span></dd>
+                <dt>Waktu run</dt><dd>{{LAST_UPDATED}}</dd>
+                <dt>Durasi</dt><dd>{{RUN_DURATION}}</dd>
+                <dt>Sumber data</dt><dd><span class="source" data-source="{{DATA_SOURCE}}">{{DATA_SOURCE}}</span></dd>
+                <dt>Tahap gagal</dt><dd>{{FAILED_STEP}}</dd>
+                <dt>Backup terakhir</dt><dd><span class="badge" data-status="{{BACKUP_STATUS}}">{{BACKUP_STATUS}}</span> {{BACKUP_AT}}</dd>
+            </dl>
+        </div>
+        <div class="panel">
+            <h3>Server</h3>
+            <dl class="facts">
+                <dt>Uptime</dt><dd>{{SERVER_UPTIME}}</dd>
+                <dt>Load average</dt><dd>{{SERVER_LOAD}}</dd>
+                <dt>Penggunaan disk</dt><dd>{{DISK_USAGE}}</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Unduh dataset (CSV)</h2>
+        <div class="panel">
+            <ul class="dataset-list">
+<!-- BLOCK:DATASET_LINKS -->
+            </ul>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <p>Data cuaca: <a href="https://open-meteo.com/">Open-Meteo.com</a>, lisensi
+           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <p class="muted">Halaman ini dibuat otomatis oleh pipeline Bash · Mini Project Workshop Sistem Operasi dan Jaringan</p>
+    </div>
+</footer>
+
+</body>
+</html>

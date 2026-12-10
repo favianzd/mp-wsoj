@@ -1,0 +1,138 @@
+/* style.css — tampilan dashboard WeatherFlow.
+   Pemilik: Favian (DevOps Engineer). Disalin ke web root oleh scripts/deploy.sh.
+   Kelas yang dipakai render_dashboard.sh: .bar, .bar-fill, .bar-label, .dataset-list,
+   atribut data-status (OK | DEGRADED | FAIL) dan data-source (api | fallback). */
+
+:root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --text: #1f2933;
+    --muted: #616e7c;
+    --border: #e4e7eb;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --ok: #15803d;      --ok-bg: #dcfce7;
+    --warn: #b45309;    --warn-bg: #fef3c7;
+    --fail: #b91c1c;    --fail-bg: #fee2e2;
+    --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+
+/* ── Header ─────────────────────────────────────────────────── */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-inner {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    padding: 18px 20px;
+}
+h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.subtitle { margin: 2px 0 0; color: var(--muted); }
+.header-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; }
+
+/* ── Section dan panel ──────────────────────────────────────── */
+.section { margin: 28px 0; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 0 0 10px; }
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.section.grid-2 { align-items: start; }
+
+/* ── Kartu angka ────────────────────────────────────────────── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.cards-2 { margin-bottom: 16px; }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+}
+.card-label { font-size: 13px; color: var(--muted); }
+.card-value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.card-value small { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+/* ── Grafik batang suhu (CSS saja) ──────────────────────────── */
+/* render_dashboard.sh membuat 24 elemen:
+   <div class="bar"><div class="bar-fill" style="height:NN%" title="27.8 °C"></div><span class="bar-label">00</span></div> */
+.chart {
+    display: flex; align-items: stretch; gap: 4px;
+    height: 220px;
+    padding-bottom: 22px;          /* ruang untuk label jam */
+}
+.bar { position: relative; flex: 1; display: flex; align-items: flex-end; }
+.bar-fill {
+    width: 100%;
+    min-height: 2px;
+    background: linear-gradient(180deg, #60a5fa, var(--accent));
+    border-radius: 4px 4px 0 0;
+}
+.bar-fill:hover { background: #1d4ed8; }
+.bar-label {
+    position: absolute; top: 100%; left: 0; right: 0;
+    margin-top: 4px;
+    font-size: 11px; color: var(--muted); text-align: center;
+}
+
+/* ── Tabel ──────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+tbody tr:last-child td { border-bottom: none; }
+td code { font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+
+/* ── Daftar fakta (kesehatan pipeline, server) ──────────────── */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; }
+
+/* ── Badge status (warna dari atribut data-status) ──────────── */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    background: var(--border); color: var(--text);
+}
+.badge[data-status="OK"]       { background: var(--ok-bg);   color: var(--ok); }
+.badge[data-status="DEGRADED"] { background: var(--warn-bg); color: var(--warn); }
+.badge[data-status="FAIL"]     { background: var(--fail-bg); color: var(--fail); }
+.source[data-source="fallback"] { color: var(--warn); font-weight: 600; }
+
+/* ── Daftar unduhan dataset ─────────────────────────────────── */
+.dataset-list { list-style: none; margin: 0; padding: 0; }
+.dataset-list li {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.dataset-list li:last-child { border-bottom: none; }
+.dataset-date { font-weight: 600; min-width: 100px; }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.site-footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 18px 0; font-size: 13px; }
+.site-footer p { margin: 4px 0; }
+
+@media (max-width: 600px) {
+    .header-meta { align-items: flex-start; }
+    .bar-label { font-size: 9px; }
+    .card-value { font-size: 22px; }
+}
