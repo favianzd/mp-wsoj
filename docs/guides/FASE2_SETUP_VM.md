@@ -154,7 +154,7 @@ sudo tail -n 3 /var/log/apache2/access.log
 top -b -n 1 | head -5
 ps -o pid,%cpu,%mem,rss,etime,cmd -p $$
 ```
-**Tujuan:** melihat format asli di Debian 13 sebelum menulis parser `resource_snapshot` (ARCHITECTURE.md §6.2). Simpan output-nya di `docs/reports/`. Perhatikan baris `load average`, `%Cpu(s)`, dan `MiB Mem`.
+**Tujuan:** melihat format asli di Debian 13 sebelum menulis parser `resource_snapshot` (ARCHITECTURE.md §6.2). Simpan output-nya sebagai screenshot di Google Drive tim (`Laporan WeatherFlow/Screenshot Laporan/`). Perhatikan baris `load average`, `%Cpu(s)`, dan `MiB Mem`.
 
 **Temuan 7 Des (VM Marvin):**
 - `%Cpu(s)` pada iterasi pertama `top -b -n 1` diukur dalam interval yang sangat pendek. Hasilnya tidak stabil (contoh: `15.4 sy`, `15.4 si` pada sistem yang hampir diam). Gunakan `top -b -n 2 -d 1` dan ambil **iterasi kedua**.
@@ -258,7 +258,7 @@ SSH (opsional, memudahkan VS Code Remote-SSH dan copy-paste perintah): `sudo apt
 
 ## H. Checkpoint — hasil per VM
 
-Isi setelah selesai, lalu tempel output terminal penting (screenshot) di `docs/reports/`.
+Isi setelah selesai. Screenshot output terminal penting disimpan di Google Drive tim (`Laporan WeatherFlow/Screenshot Laporan/`), bukan di repo (RENCANA_KERJA.md §8).
 
 | Langkah | Favian (VM integrasi) | Kia | Marvin |
 |---|---|---|---|

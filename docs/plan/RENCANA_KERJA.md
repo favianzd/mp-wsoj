@@ -42,11 +42,16 @@ Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–
 |---|---|---|---|---|
 | **H2** Sel 8 Des | `config/weatherflow.conf`, `lib/common.sh`, `tests/test_common.sh` → PR (**mulai paling awal**). Review PR Favian | Review + merge PR Marvin. `check_network.sh`, `fetch_weather.sh`, `sample/weather_fallback.json` → PR | `web/template.html`, `web/style.css`, `tests/preview_template.sh` → PR. Review + merge PR Kia | 3 PR di `dev`; `test_common.sh` 19/19; fetch menghasilkan JSON 24 jam; preview tampil di VM integrasi |
 | **H3** Rab 9 Des | `scripts/admin/setup_system.sh` (user, grup, permission, SSH backup), `archive_old_data.sh` | `fetch_access_log.sh`, `transform_weather.sh`, `transform_access_log.sh` (+ `sample/access_sample.log`) | `hooks/post-merge`, `scripts/deploy.sh` | 3 CSV terbentuk sesuai §6.5–§6.7; setup_system lolos uji permission; post-merge terpicu di `main` |
-| **H4** Kam 10 Des | `backup.sh`, `restore.sh`, `config/weatherflow.cron` | `render_dashboard.sh`, `run_pipeline.sh` | PR `dev` → `main`; siapkan `/opt/weatherflow` di VM integrasi; run manual pertama | Dashboard asli tampil di `http://192.168.26.10`; backup + restore `diff -r` cocok |
-| **H5** Jum 11 Des | Uji di VM integrasi: permission ditolak, cron jalan sendiri, backup otomatis | Uji data: isi CSV vs perhitungan manual, mode fallback | Uji auto-deploy (merge → tampilan berubah), uji E2E (roadmap fase 8); tag `v1.0.0` | **Target E2E tercapai.** H5 juga buffer untuk komponen yang terlambat |
+| **H4** Jum 11 Des (sesi 1) | `backup.sh`, `restore.sh`, `config/weatherflow.cron` | `render_dashboard.sh`, `run_pipeline.sh` | 2 PR rilis `dev` → `main`; `setup_system.sh` di VM integrasi; auto-deploy asli lewat `git pull`; pasang cron; tag `v0.2.0`–`v0.5.0` | Dashboard asli tampil di `http://192.168.26.10`; backup + restore `diff -r` cocok |
+| **H5** Jum 11 Des (sesi 2, setelah H4) | Uji di VM integrasi: permission ditolak, cron jalan sendiri, backup otomatis | Uji data: isi CSV vs perhitungan manual, mode fallback | Uji auto-deploy (merge → tampilan berubah), uji E2E (roadmap fase 8); tag `v1.0.0` | **Target E2E tercapai.** H5 juga buffer untuk komponen yang terlambat |
 | **H6** Sab 12 Des | Bagian laporan SA + screenshot | Bagian laporan DE + screenshot | Gabung laporan, slide, skenario demo 5 menit, gladi | Draf laporan dan slide lengkap; gladi demo sekali |
 | **H7** Min 13 Des | Latihan Q&A bagian sendiri | Latihan Q&A bagian sendiri | **Kumpul laporan** (R21); **code freeze** — tidak ada merge | Laporan terkumpul |
 | **H8** Sen 14 Des | Presentasi 08.00 (10 menit presentasi, 5 menit demo, 5 menit Q&A) | | | |
+
+**Perubahan jadwal (10 Des):** tanggal 10 Des penuh ujian, jadi tim sepakat mengerjakan **H4 dan H5 berurutan pada Jumat 11 Des**. Target E2E tetap 11 Des. Akibatnya:
+- Review PR H4 dilakukan **segera** setelah PR dibuat, bukan menunggu 21.00, karena H5 dimulai setelah semua PR H4 di-merge dan auto-deploy di VM integrasi selesai.
+- Panduan H5 ditulis setelah laporan H4 masuk di hari yang sama.
+- Jika H5 tidak selesai pada 11 Des, sisanya dikerjakan pagi 12 Des sebelum penyusunan laporan (H6).
 
 **Tag versi** (dibuat Favian, ARCHITECTURE.md §8.1): dibuat di H4 setelah PR `dev` → `main` di-merge. Setiap tag dipasang pada merge commit milestone-nya, yang sudah menjadi bagian riwayat `main`: `v0.2.0` (PR ingest H2), `v0.3.0` (PR transform + arsip H3), `v0.4.0` dan `v0.5.0` (PR H4). `v1.0.0` di H5 setelah uji E2E.
 
@@ -55,7 +60,7 @@ Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–
 | Hari | Marvin | Kia | Favian |
 |---|---|---|---|
 | H2 | ✅ PR #4: `test_common` 19/19 | ✅ PR #6: ingest + fallback (24 jam, 8 Des) | ✅ PR #5: preview OK; review PR #6 diuji ulang di VM integrasi (fetch exit 0, tanggal 2031 exit 4, tanpa `.tmp`) |
-| H3 | ⬜ | ⬜ | ⬜ |
+| H3 | ✅ PR #10: `setup_system.sh` + arsip; 📸 S06–S08 | ✅ PR #11: access log + 3 CSV; 📸 S03–S05 | ✅ PR #9: `post-merge` + `deploy.sh`; 📸 S09 |
 | H4 | ⬜ | ⬜ | ⬜ |
 | H5 | ⬜ | ⬜ | ⬜ |
 
@@ -108,9 +113,11 @@ H4  run_pipeline.sh (Kia) ──────────────────
 |---|---|---|---|
 | H2 | [H2_MARVIN.md](../guides/H2_MARVIN.md) | [H2_KIA.md](../guides/H2_KIA.md) | [H2_FAVIAN.md](../guides/H2_FAVIAN.md) |
 | H3 | [H3_MARVIN.md](../guides/H3_MARVIN.md) | [H3_KIA.md](../guides/H3_KIA.md) | [H3_FAVIAN.md](../guides/H3_FAVIAN.md) |
-| H4 | ditulis setelah hasil H3 | ditulis setelah hasil H3 | ditulis setelah hasil H3 |
+| H4 | [H4_MARVIN.md](../guides/H4_MARVIN.md) | [H4_KIA.md](../guides/H4_KIA.md) | [H4_FAVIAN.md](../guides/H4_FAVIAN.md) |
 
 **Catatan H2 (8 Des):** isi `dev` setelah PR #3–#6 sama persis dengan file yang diuji. Panduan H2_FAVIAN tidak memuat langkah mode pengembangan (`WF_HOME`), sehingga `fetch_weather.sh` di VM Favian gagal dengan exit 5. Panduan sudah diperbaiki dan uji ulang lolos (8 Des 22.12). Panduan berikutnya selalu memuat pengecekan `WF_HOME`.
+
+**Catatan H3 (10 Des):** isi `dev` setelah PR #8–#11 sama persis dengan file yang diuji, dan mode file benar (`100755`, `lib/common.sh` `100644`). Tidak ada kendala dari ketiga anggota. Mulai H4, script baru diuji ujung ke ujung: `run_pipeline.sh` (OK, fallback `DEGRADED`, FAIL di `fetch_access_log`, lock), lalu `backup.sh` dan `restore.sh` (sukses, kunci salah, tujuan ditolak).
 
 ---
 
@@ -121,7 +128,7 @@ Dosen mewajibkan "Dokumentasi hasil (langkah kerja dan koding)" (R20), tanpa jum
 **Aturan:**
 1. Satu gambar memuat **perintah dan output-nya**. Perbesar font terminal dan potong bagian yang tidak perlu.
 2. Ambil **saat mengerjakan**, bukan di H6. Output seperti log cron jam tertentu sulit dibuat ulang.
-3. Nama file: `Sxx_<nama>_<isi>.png`, misalnya `S03_kia_fetch_access_log.png`. Simpan di folder bersama tim untuk laporan.
+3. Nama file: `Sxx_<nama>_<isi>.png`, misalnya `S03_kia_fetch_access_log.png`. Simpan di Google Drive tim, folder `Laporan WeatherFlow/Screenshot Laporan/` (satu folder, tanpa subfolder). Screenshot **tidak** disimpan di repo.
 4. Jangan tampilkan isi kunci privat SSH, token, atau email.
 5. Kode tidak di-screenshot. Di laporan, tampilkan potongan kode penting sebagai teks, dan rujuk kode lengkap ke repo GitHub.
 
@@ -142,7 +149,7 @@ Dosen mewajibkan "Dokumentasi hasil (langkah kerja dan koding)" (R20), tanpa jum
 | S13 | H4 | Kia | Output `run_pipeline.sh` (urutan network → fetch → transform → render) + `last_run.status` | R02, R10 |
 | S14 | H4 | Favian | Dashboard satu halaman penuh dari browser Windows (`http://192.168.26.10`) | R14, R15, R27 |
 | S15 | H4 | Favian | `git pull origin main` sebagai `weatherflow` → `post-merge` → `deploy.log` + run baru di `pipeline.log` | R17, R18 |
-| S16 | H4 | Favian | Tampilan sebelum dan sesudah perubahan CSS lewat `main` (2 gambar) | R18 |
+| S16 | H5 | Favian | Tampilan sebelum dan sesudah perubahan CSS lewat `main` (2 gambar). Dipindah dari H4 | R18 |
 | S17 | H4 | Favian | `git log --graph --oneline` + daftar PR di GitHub | R16 |
 | S18 | H5 | Marvin | `pipeline.log` berisi run dari cron di jam berurutan, tanpa dijalankan manual | R09, R10 |
 | S19 | H5 | Marvin | `resource.log` (kolom dari `top` dan `ps`) | R11 |
