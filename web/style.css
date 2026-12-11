@@ -9,7 +9,7 @@
     --text: #1f2933;
     --muted: #616e7c;
     --border: #e4e7eb;
-    --accent: #2563eb;
+    --accent: #0f766e;
     --accent-soft: #dbeafe;
     --ok: #15803d;      --ok-bg: #dcfce7;
     --warn: #b45309;    --warn-bg: #fef3c7;
@@ -82,7 +82,7 @@ h3 { font-size: 15px; margin: 0 0 10px; }
 .bar-fill {
     width: 100%;
     min-height: 2px;
-    background: linear-gradient(180deg, #60a5fa, var(--accent));
+    background: linear-gradient(180deg, #2dd4bf, var(--accent));
     border-radius: 4px 4px 0 0;
 }
 .bar-fill:hover { background: #1d4ed8; }
