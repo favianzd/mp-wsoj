@@ -1,0 +1,20 @@
+# weatherflow.cron — jadwal otomatis untuk user weatherflow (K9, K11).
+# Pemilik: Marvin (System Administrator). Kontrak: docs/architecture/ARCHITECTURE.md §2, §7.
+#
+# Pasang (menggantikan seluruh crontab user weatherflow):
+#   sudo crontab -u weatherflow /opt/weatherflow/config/weatherflow.cron
+# Periksa:
+#   sudo crontab -u weatherflow -l
+#
+# Format: menit jam tanggal bulan hari-dalam-minggu perintah
+# Cron memakai environment minimal, jadi SHELL dan PATH ditulis eksplisit.
+# HOME diisi cron dari /etc/passwd (/home/weatherflow), dipakai backup.sh untuk SSH key.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+MAILTO=""
+
+# Pipeline setiap jam, menit 0
+0 * * * * /opt/weatherflow/scripts/run_pipeline.sh >> /opt/weatherflow/logs/cron.log 2>&1
+
+# Backup setiap 6 jam, menit 30 (00:30, 06:30, 12:30, 18:30)
+30 */6 * * * /opt/weatherflow/scripts/backup.sh >> /opt/weatherflow/logs/cron.log 2>&1
