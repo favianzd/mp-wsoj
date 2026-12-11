@@ -49,6 +49,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K23 | `archive_old_data.sh` pindah dari Kia ke **Marvin** | Disetujui 7 Des | Rencana kerja H2–H8: beban Kia 8 script dalam ±8 jam. Arsip adalah perawatan penyimpanan, dekat dengan backup |
 | K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
 | K25 | Rincian H3: `fetch_access_log.sh` juga membaca `access.log.1`; `transform_weather.sh` menerima path JSON (argumen) dan `DATA_SOURCE` (env), kolom `date` ringkasan = tanggal data; script yang di-source (`lib/`) bermode `600`; clone deploy memakai `core.fileMode false`; `post-merge` hanya deploy jika branch `main` **dan** user `weatherflow`; `run_pipeline.sh` mengunci dengan `flock -w "${WF_LOCK_WAIT:-0}"` | Disetujui 8 Des | Rotasi log tengah hari; fallback memakai file lain; `git pull` tidak terhalang mode `700`; anggota lain tidak ikut men-deploy; deploy menunggu run cron |
+| K26 | Rincian H4: `run_pipeline.sh` menulis `last_run.status` **sebelum** render dan **selalu** me-render (juga saat FAIL; render gagal → `FAIL`/`render_dashboard`); fallback hanya untuk cuaca (dipakai jika `check_network` atau `fetch_weather` gagal; file fallback tidak ada → `FAIL`/`fetch_weather`); `DEGRADED` = exit 0; arsip gagal = WARN; lock gagal → exit 1 tanpa menulis status. `render_dashboard.sh` membaca file status dengan `awk` (tidak di-`source`); status yang belum ada → `BELUM`, nilai kosong → `-`; placeholder dicek sebelum blok disisipkan; `style.css` hanya disalin jika belum ada. `backup.sh`: sumber tanpa `/` di akhir → tujuan berisi `clean/` dan `archive/`; `ConnectTimeout=10`; `backup.status` ditulis juga saat gagal (exit 6). `restore.sh [folder]`: default `$WF_HOME/tmp/restore-<RUN_ID>`, menolak folder data asli. `weatherflow.cron` memuat `SHELL`, `PATH`, `MAILTO=""`; dipasang dengan `crontab -u weatherflow <file>`. Rilis `dev` → `main` selalu dengan **merge commit** | Disetujui 10 Des | Dashboard selalu menunjukkan hasil run terakhir, termasuk tahap yang gagal (R29); isi file status tidak pernah dieksekusi; folder backup tidak tercampur; restore tidak menimpa data live; cron punya environment yang jelas; tag bisa dipasang di merge commit yang sudah di-review |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -389,15 +390,16 @@ Satu kali setup (di `setup_system.sh`):
 
 `backup.sh`:
 ```bash
-rsync -az -e "ssh -i $BACKUP_SSH_KEY -o BatchMode=yes" \
-  "$WF_DATA_DIR/clean/" "$WF_DATA_DIR/archive/" \
+rsync -az --stats -e "ssh -i $BACKUP_SSH_KEY -o BatchMode=yes -o ConnectTimeout=10" \
+  "$WF_DATA_DIR/clean" "$WF_DATA_DIR/archive" \
   "$BACKUP_SSH_USER@$BACKUP_SSH_HOST:$BACKUP_DEST_DIR/"
 ```
+- Sumber **tanpa** `/` di akhir: tujuan berisi folder `clean/` dan `archive/` (K26). Dengan `/` di akhir, isi keduanya tercampur.
 - `BatchMode=yes`: jika autentikasi kunci gagal, SSH langsung error, **tidak** menunggu password selamanya.
 - **Tanpa `--delete`**: data yang sudah diarsipkan/dihapus di sumber tetap aman di backup.
-- Selesai → tulis `logs/backup.status`.
+- Selesai atau gagal → tulis `logs/backup.status` (gagal → `BACKUP_STATUS=FAIL`, exit 6).
 
-`restore.sh <folder_tujuan>`: rsync arah sebaliknya ke folder uji (default bukan folder live), lalu bandingkan dengan `diff -r`.
+`restore.sh [folder_tujuan]`: rsync arah sebaliknya ke folder uji (default `$WF_HOME/tmp/restore-<RUN_ID>`; folder data asli ditolak), lalu bandingkan dengan `diff -r`.
 
 Opsi **VM lain** (pengembangan, bukan wajib): ganti `BACKUP_SSH_HOST` ke IP VM Marvin. Kedua VM perlu satu jaringan (misal *NAT Network* atau *Host-Only* VirtualBox).
 
