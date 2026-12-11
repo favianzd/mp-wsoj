@@ -1,6 +1,6 @@
 # ARCHITECTURE & INTEGRATION CONTRACT — WeatherFlow
 
-Versi 2 · Diperbarui: 3 Desember 2026 · Status: **v1 disetujui 2 Des; perubahan v2 (dipicu `Alur Kerja Mini Project.pdf`) menunggu persetujuan**
+Versi 2 · Diperbarui: 3 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026)
 
 Dokumen ini adalah **kontrak kerja antar anggota**. Kalau semua script mengikuti kontrak ini, kode tiga orang yang ditulis terpisah bisa langsung disatukan. Perubahan kontrak **wajib** dibicarakan dulu, lalu dokumen ini diperbarui di PR tersendiri.
 
@@ -28,22 +28,28 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K2 | Nama proyek "WeatherFlow" | **Provisional** | Belum dikonfirmasi tim |
 | K3 | Instalasi di `/opt/weatherflow`, user sistem `weatherflow` | Disetujui 2 Des | FHS + least privilege. PDF mewajibkan "user khusus pipeline" |
 | K4 | Folder tanggal `YYYY-MM-DD` | Disetujui 2 Des | Sama dengan format di PDF |
-| K5 † | Branching `main` ← **`dev`** ← `feature/*` | **Berubah 3 Des** | PDF menyebut nama `dev` (sebelumnya `develop`) |
-| K6 † | Hook `post-merge` di `main` → salin aset web **+ jalankan ulang pipeline** | **Berubah 3 Des** | PDF: pembaruan script di `main` → pipeline dijalankan ulang |
+| K5 † | Branching `main` ← **`dev`** ← `feature/*` | Disetujui 4 Des (berubah 3 Des) | PDF menyebut nama `dev` (sebelumnya `develop`) |
+| K6 † | Hook `post-merge` di `main` → salin aset web **+ jalankan ulang pipeline** | Disetujui 4 Des (berubah 3 Des) | PDF: pembaruan script di `main` → pipeline dijalankan ulang |
 | K7 | Dashboard HTML+CSS statis, digenerate Bash, tanpa JavaScript | Disetujui 2 Des | Ditegaskan PDF ("HTML yang di-generate oleh Bash script") |
 | K8 | Pemilik dashboard: Opsi A | Disetujui 2 Des | Beban seimbang |
 | K9 | Pipeline tiap jam (`0 * * * *`) | Disetujui 2 Des | — |
 | K10 | Repo GitHub publik | Disetujui 2 Des | Tanpa secret; `git pull` tanpa kredensial |
-| K11 † | Backup tiap 6 jam (`30 */6 * * *`) dengan **`rsync` via SSH key** ke user `wfbackup` | **Berubah 3 Des** | PDF mewajibkan rsync + SSH key-based ke direktori/user/VM lain. Jadwal 6 jam tetap (alasan K11 lama masih berlaku). Retensi "14 arsip" dihapus karena rsync bersifat inkremental |
+| K11 † | Backup tiap 6 jam (`30 */6 * * *`) dengan **`rsync` via SSH key** ke user `wfbackup` | Disetujui 4 Des (berubah 3 Des) | PDF mewajibkan rsync + SSH key-based ke direktori/user/VM lain. Jadwal 6 jam tetap (alasan K11 lama masih berlaku). Retensi "14 arsip" dihapus karena rsync bersifat inkremental |
 | K12 | Semua script memakai `LC_ALL=C` | Disetujui 2 Des | `date +%b` → `Dec` sesuai log Apache; desimal titik |
 | K13 | Satu `RUN_DATE` per run | Disetujui 2 Des | Run lintas tengah malam tidak terpecah |
-| K14 † | Folder hasil bersih bernama **`data/clean/`** (bukan `processed`) | **Baru 3 Des** | Nama persis dari PDF |
-| K15 † | Arsip data lama: folder raw + clean > **3 hari** → `data/archive/YYYY-MM-DD.tar.gz` | **Baru 3 Des** | PDF: "mengarsipkan data lama (tar/gzip)". 3 hari (bukan 7) supaya arsip sudah ada sebelum demo 14 Des |
-| K16 † | CSV bersih disalin ke `/var/www/html/datasets/` untuk diunduh | **Baru 3 Des** | PDF: tautan unduh dataset. Folder `data/` tetap privat (R12) |
-| K17 † | Tag versi semver di `main` (`v0.1.0` … `v1.0.0`) | **Baru 3 Des** | PDF: tagging versi |
-| K18 † | Resource dicatat dari `top -b -n 1` + `ps` | **Baru 3 Des** | PDF menyebut `ps`/`top` secara eksplisit |
-| K19 † | Script mode **`700`** (sebelumnya `750`) | **Baru 3 Des** | PDF: **hanya** user pipeline yang boleh mengeksekusi |
-| K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | **Baru 3 Des** | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
+| K14 † | Folder hasil bersih bernama **`data/clean/`** (bukan `processed`) | Disetujui 4 Des (baru 3 Des) | Nama persis dari PDF |
+| K15 † | Arsip data lama: folder raw + clean > **3 hari** → `data/archive/YYYY-MM-DD.tar.gz` | Disetujui 4 Des (baru 3 Des) | PDF: "mengarsipkan data lama (tar/gzip)". 3 hari (bukan 7) supaya arsip sudah ada sebelum demo 14 Des |
+| K16 † | CSV bersih disalin ke `/var/www/html/datasets/` untuk diunduh | Disetujui 4 Des (baru 3 Des) | PDF: tautan unduh dataset. Folder `data/` tetap privat (R12) |
+| K17 † | Tag versi semver di `main` (`v0.1.0` … `v1.0.0`) | Disetujui 4 Des (baru 3 Des) | PDF: tagging versi |
+| K18 † | Resource dicatat dari `top` (iterasi kedua `top -b -n 2 -d 1`, revisi 7 Des) + `ps` | Disetujui 4 Des (baru 3 Des) | PDF menyebut `ps`/`top` secara eksplisit |
+| K19 † | Script mode **`700`** (sebelumnya `750`) | Disetujui 4 Des (baru 3 Des) | PDF: **hanya** user pipeline yang boleh mengeksekusi |
+| K20 † | Tujuan backup: **user lain di VM yang sama**; VM lain opsional | Disetujui 4 Des (baru 3 Des) | Memenuhi PDF ("direktori/user lain (atau VM lain)") tanpa membuat demo bergantung pada VM kedua |
+| K21 | Dashboard diakses lewat **Host-Only `http://192.168.26.10`** (bukan NAT port forwarding) | Disetujui 7 Des | Adapter Host-Only sudah ada dan terbukti HTTP 200 dari Windows; tidak bergantung pada jaringan luar |
+| K22 | Virtual host khusus `config/apache/weatherflow.conf` (DocumentRoot `/var/www/html`, `Options -Indexes`). 4 situs praktikum lama dinonaktifkan dengan `a2dissite` (file tetap ada, bisa diaktifkan lagi) | Disetujui 7 Des | Situs default sebelumnya menunjuk `/var/www/webhtml`, sehingga dashboard tidak akan tampil. Favian mengonfirmasi situs lama tidak dipakai lagi |
+| K23 | `archive_old_data.sh` pindah dari Kia ke **Marvin** | Disetujui 7 Des | Rencana kerja H2–H8: beban Kia 8 script dalam ±8 jam. Arsip adalah perawatan penyimpanan, dekat dengan backup |
+| K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
+| K25 | Rincian H3: `fetch_access_log.sh` juga membaca `access.log.1`; `transform_weather.sh` menerima path JSON (argumen) dan `DATA_SOURCE` (env), kolom `date` ringkasan = tanggal data; script yang di-source (`lib/`) bermode `600`; clone deploy memakai `core.fileMode false`; `post-merge` hanya deploy jika branch `main` **dan** user `weatherflow`; `run_pipeline.sh` mengunci dengan `flock -w "${WF_LOCK_WAIT:-0}"` | Disetujui 8 Des | Rotasi log tengah hari; fallback memakai file lain; `git pull` tidak terhalang mode `700`; anggota lain tidak ikut men-deploy; deploy menunggu run cron |
+| K26 | Rincian H4: `run_pipeline.sh` menulis `last_run.status` **sebelum** render dan **selalu** me-render (juga saat FAIL; render gagal → `FAIL`/`render_dashboard`); fallback hanya untuk cuaca (dipakai jika `check_network` atau `fetch_weather` gagal; file fallback tidak ada → `FAIL`/`fetch_weather`); `DEGRADED` = exit 0; arsip gagal = WARN; lock gagal → exit 1 tanpa menulis status. `render_dashboard.sh` membaca file status dengan `awk` (tidak di-`source`); status yang belum ada → `BELUM`, nilai kosong → `-`; placeholder dicek sebelum blok disisipkan; `style.css` hanya disalin jika belum ada. `backup.sh`: sumber tanpa `/` di akhir → tujuan berisi `clean/` dan `archive/`; `ConnectTimeout=10`; `backup.status` ditulis juga saat gagal (exit 6). `restore.sh [folder]`: default `$WF_HOME/tmp/restore-<RUN_ID>`, menolak folder data asli. `weatherflow.cron` memuat `SHELL`, `PATH`, `MAILTO=""`; dipasang dengan `crontab -u weatherflow <file>`. Rilis `dev` → `main` selalu dengan **merge commit** | Disetujui 10 Des | Dashboard selalu menunjukkan hasil run terakhir, termasuk tahap yang gagal (R29); isi file status tidak pernah dieksekusi; folder backup tidak tercampur; restore tidak menimpa data live; cron punya environment yang jelas; tag bisa dipasang di merge commit yang sudah di-review |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -91,6 +97,7 @@ mp-wsoj/
 ├── .gitattributes             ← paksa LF
 ├── config/
 │   ├── weatherflow.conf       ← variabel bersama (§4)                         [Marvin]
+│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin] ✔ draf
 │   └── weatherflow.cron       ← isi crontab                                    [Marvin]
 ├── scripts/
 │   ├── lib/common.sh          ← log, resource (top/ps), error handling         [Marvin]
@@ -101,7 +108,7 @@ mp-wsoj/
 │   ├── transform_weather.sh                                                    [Kia]
 │   ├── transform_access_log.sh                                                 [Kia]
 │   ├── render_dashboard.sh                                                     [Kia]
-│   ├── archive_old_data.sh                                                     [Kia]
+│   ├── archive_old_data.sh                                                     [Marvin] (K23)
 │   ├── backup.sh                                                               [Marvin]
 │   ├── restore.sh                                                              [Marvin]
 │   ├── deploy.sh                                                               [Favian]
@@ -116,6 +123,8 @@ mp-wsoj/
 │   ├── weather_fallback.json                                                   [Kia]
 │   └── access_sample.log                                                       [Kia]
 ├── tests/
+│   ├── test_common.sh         ← uji otomatis common.sh                         [Marvin]
+│   └── preview_template.sh    ← preview template + contoh fragmen blok (§6.10)  [Favian]
 └── docs/
 ```
 
@@ -137,8 +146,8 @@ WF_WEB_ROOT="${WF_WEB_ROOT:-/var/www/html}"
 WF_APACHE_LOG="${WF_APACHE_LOG:-/var/log/apache2/access.log}"
 
 # API
-API_BASE_URL="https://api.open-meteo.com/v1/forecast"
-API_HOST="api.open-meteo.com"
+API_HOST="${API_HOST:-api.open-meteo.com}"                 # bisa di-override untuk uji offline (K24)
+API_BASE_URL="${API_BASE_URL:-https://$API_HOST/v1/forecast}"
 API_LATITUDE="-7.25"
 API_LONGITUDE="112.75"
 API_TIMEZONE="Asia/Jakarta"
@@ -201,8 +210,11 @@ RUN_ID="${RUN_ID:-$(date +%Y%m%dT%H%M%S)}"
 | `resource_snapshot <phase>` | Satu baris ke `resource.log` dari `top` + `ps` (§6.2) |
 | `require_cmd jq curl nc ...` | Exit 2 jika ada perintah yang tidak terpasang |
 | `ensure_dir <path>` | `mkdir -p` + cek bisa ditulis; exit 5 jika gagal |
+| `die <kode> <pesan>` | `log_error` lalu `exit <kode>` |
+| `wf_tmpfile <var> <tujuan>` + `wf_commit <tmp> <tujuan> [mode]` | Penulisan atomik: file sementara di folder yang sama, `chmod` (default `640`, web `644`), lalu `mv`. File sementara dibersihkan oleh trap EXIT |
+| `$E_OK` … `$E_BACKUP` | Konstanta kode exit §5.1 |
 
-Sebelum `common.sh` siap, Kia dan Favian boleh memakai **stub**, misalnya `log_info(){ echo "INFO $*" >&2; }`.
+`common.sh` juga memasang `umask 027` (file `640`, folder `750`) dan trap ERR yang mencatat perintah gagal ke log. Uji otomatis: `tests/test_common.sh` (19 pemeriksaan).
 
 ---
 
@@ -226,10 +238,10 @@ timestamp,run_id,phase,load_1m,cpu_idle_pct,mem_used_mib,mem_total_mib,proc_cpu_
 
 | Kolom | Diambil dari |
 |---|---|
-| `load_1m`, `cpu_idle_pct`, `mem_used_mib`, `mem_total_mib` | Header `top -b -n 1` (baris `load average`, `%Cpu(s)`, `MiB Mem`) |
+| `load_1m`, `cpu_idle_pct`, `mem_used_mib`, `mem_total_mib` | **Iterasi kedua** `top -b -n 2 -d 1` (baris `load average`, `%Cpu(s)`, `MiB Mem`). Nilai diambil berdasarkan label, bukan posisi kolom |
 | `proc_cpu_pct`, `proc_mem_pct`, `proc_rss_kb`, `proc_elapsed` | `ps -o %cpu=,%mem=,rss=,etime= -p <PID run_pipeline>` |
 
-Format header `top` perlu dicek di Debian 13 sebelum parsing ditulis (tugas Marvin, Fase 2).
+Format header `top` sudah dicek di Debian 13 (7 Des, VM Marvin). Iterasi pertama `top` memberi `%Cpu(s)` yang tidak stabil, karena itu dipakai iterasi kedua. Baris memori berurutan `total, free, used, buff/cache`.
 
 ### 6.3 `logs/last_run.status` dan `logs/backup.status` (format `KEY=value`)
 
@@ -262,9 +274,10 @@ Filter tanggal: `grep "\[$(date -d "$RUN_DATE" +%d/%b/%Y):" "$WF_APACHE_LOG"` (b
 
 ```
 time,temperature_c,humidity_pct,precipitation_mm,wind_speed_kmh
-2026-12-02T00:00,28.3,79,0.0,7.2
+2026-12-07T00:00,27.8,90,0.10,2.8
 ```
 - Header persis, lalu 24 baris; desimal titik; `null` → field kosong; tanpa tanda kutip; LF; UTF-8.
+- Angka ditulis **sesuai presisi dari API**, tanpa dibulatkan (suhu & angin 1 desimal, kelembapan bilangan bulat, presipitasi 2 desimal). `jq` 1.7 mempertahankan literal angka (terverifikasi 7 Des). Pembulatan hanya di `weather_summary.csv`.
 - Jika fallback: `time` tetap tanggal asli file fallback, dan `source=fallback` di summary.
 - Transformasi inti: `jq -r '.hourly | [.time, .temperature_2m, .relative_humidity_2m, .precipitation, .wind_speed_10m] | transpose[] | @csv'`, lalu dirapikan dengan `sed` (hapus kutip) dan `awk` (format angka, `null` → kosong).
 
@@ -290,7 +303,7 @@ top_path,/style.css,40
 - Format Apache **combined**: `$1` IP, `$4` waktu, `$7` path, `$9` status. Baris rusak dilewati dan dicatat sebagai WARN.
 - `top_path` maksimal 5, urut terbanyak (`sort | uniq -c | sort -rn | head -5`). Koma di path → `%2C`.
 
-### 6.8 Arsip — `data/archive/YYYY-MM-DD.tar.gz` (Kia)
+### 6.8 Arsip — `data/archive/YYYY-MM-DD.tar.gz` (Marvin, K23)
 
 1. Pilih tanggal yang folder `raw/DATE` atau `clean/DATE`-nya berumur lebih dari `ARCHIVE_AFTER_DAYS` (dihitung dari **nama folder**, bukan waktu modifikasi file).
 2. `tar -czf archive/DATE.tar.gz -C "$WF_DATA_DIR" raw/DATE clean/DATE` (atomik: tulis `.tmp` lalu `mv`).
@@ -329,7 +342,14 @@ Kegagalan arsip → `WARN`, run tidak ditandai FAIL (bukan tahap inti).
 | `TOP_PATHS` | `<tr>` per path | — |
 | `DATASET_LINKS` | `<li><a href="datasets/DATE/FILE.csv" download>` per tanggal & file, terbaru di atas | `.dataset-list` |
 
-Panel **kesehatan pipeline** (R29) memakai `RUN_STATUS`, `LAST_UPDATED`, `DATA_SOURCE`, `RUN_DURATION`, `FAILED_STEP`, `BACKUP_STATUS`, `BACKUP_AT`. Badge memakai kelas `.status-ok`, `.status-degraded`, `.status-fail`.
+Panel **kesehatan pipeline** (R29) memakai `RUN_STATUS`, `LAST_UPDATED`, `DATA_SOURCE`, `RUN_DURATION`, `FAILED_STEP`, `BACKUP_STATUS`, `BACKUP_AT`. Badge diwarnai oleh CSS dari atribut `data-status="{{RUN_STATUS}}"` / `data-status="{{BACKUP_STATUS}}"` (nilai `OK`, `DEGRADED`, `FAIL`), dan sumber data dari `data-source="{{DATA_SOURCE}}"` (K24). Render cukup mengganti teks.
+
+**Format fragmen blok** (contoh lengkap dan bisa dijalankan: `tests/preview_template.sh`):
+- Penanda blok berdiri sendiri di satu baris; seluruh baris diganti.
+- `TEMP_CHART`: `<div class="bar"><div class="bar-fill" style="height:NN%" title="HH:00 · T °C"></div><span class="bar-label">HH</span></div>` × 24. Tinggi: suhu minimum → 10%, maksimum → 100%.
+- `HOURLY_TABLE`: `<tr><td>HH:00</td><td>suhu</td><td>kelembapan</td><td>presipitasi</td><td>angin</td></tr>` × 24.
+- `STATUS_CODES`: `<tr><td>kode</td><td>jumlah</td></tr>`. `TOP_PATHS`: `<tr><td><code>path-ter-escape</code></td><td>jumlah</td></tr>`.
+- `DATASET_LINKS`: satu `<li>` per tanggal: `<span class="dataset-date">DATE</span>` diikuti `<a href="datasets/DATE/FILE.csv" download>FILE.csv</a>` per file.
 
 **Wajib — keamanan:** nilai dari access log (path) di-*escape* HTML (`&` `<` `>` `"`) sebelum dimasukkan ke halaman (mencegah XSS).
 
@@ -344,6 +364,7 @@ Output `$WF_WEB_ROOT/index.html` ditulis atomik.
 | Objek | Pemilik | Mode | Alasan |
 |---|---|---|---|
 | `/opt/weatherflow/scripts/**/*.sh`, `hooks/*` | `weatherflow:weatherflow` | **`700`** | PDF: hanya user pipeline yang boleh mengeksekusi |
+| `/opt/weatherflow/scripts/lib/*.sh` (di-source, tidak dieksekusi) | `weatherflow:weatherflow` | `600` | Hanya pemilik yang boleh membaca (K25) |
 | `/opt/weatherflow/data/**` | `weatherflow:weatherflow` | dir `750`, file `640` | PDF: hanya user pipeline yang boleh menulis |
 | `/opt/weatherflow/logs/**` | `weatherflow:weatherflow` | dir `750`, file `640` | Log bisa berisi IP pengunjung |
 | `/var/www/html/` (+ `datasets/`) | `weatherflow:www-data` | dir `755`, file `644` | Apache (`www-data`) hanya perlu membaca |
@@ -369,15 +390,16 @@ Satu kali setup (di `setup_system.sh`):
 
 `backup.sh`:
 ```bash
-rsync -az -e "ssh -i $BACKUP_SSH_KEY -o BatchMode=yes" \
-  "$WF_DATA_DIR/clean/" "$WF_DATA_DIR/archive/" \
+rsync -az --stats -e "ssh -i $BACKUP_SSH_KEY -o BatchMode=yes -o ConnectTimeout=10" \
+  "$WF_DATA_DIR/clean" "$WF_DATA_DIR/archive" \
   "$BACKUP_SSH_USER@$BACKUP_SSH_HOST:$BACKUP_DEST_DIR/"
 ```
+- Sumber **tanpa** `/` di akhir: tujuan berisi folder `clean/` dan `archive/` (K26). Dengan `/` di akhir, isi keduanya tercampur.
 - `BatchMode=yes`: jika autentikasi kunci gagal, SSH langsung error, **tidak** menunggu password selamanya.
 - **Tanpa `--delete`**: data yang sudah diarsipkan/dihapus di sumber tetap aman di backup.
-- Selesai → tulis `logs/backup.status`.
+- Selesai atau gagal → tulis `logs/backup.status` (gagal → `BACKUP_STATUS=FAIL`, exit 6).
 
-`restore.sh <folder_tujuan>`: rsync arah sebaliknya ke folder uji (default bukan folder live), lalu bandingkan dengan `diff -r`.
+`restore.sh [folder_tujuan]`: rsync arah sebaliknya ke folder uji (default `$WF_HOME/tmp/restore-<RUN_ID>`; folder data asli ditolak), lalu bandingkan dengan `diff -r`.
 
 Opsi **VM lain** (pengembangan, bukan wajib): ganti `BACKUP_SSH_HOST` ke IP VM Marvin. Kedua VM perlu satu jaringan (misal *NAT Network* atau *Host-Only* VirtualBox).
 
@@ -439,8 +461,9 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 | Item | Nilai |
 |---|---|
 | Mesin | Laptop Favian → VM Debian 13 |
-| Jaringan | NAT + port forwarding `127.0.0.1:8080` → `80`; opsional `2222` → `22` |
-| URL dashboard | `http://localhost:8080` |
+| Jaringan | Adapter 1 NAT (internet untuk VM) + Adapter 2 Host-Only `192.168.26.10/24` (akses dari Windows) |
+| URL dashboard | **`http://192.168.26.10`** (Host-Only, adapter `enp0s8` VM ↔ `Ethernet 2` Windows `192.168.26.11`) — K21 |
+| Virtual host Apache | `config/apache/weatherflow.conf` sebagai satu-satunya situs aktif; situs praktikum lama dinonaktifkan — K22 |
 | Zona waktu | `Asia/Jakarta`, NTP aktif |
 | Paket | `apache2 curl jq git cron rsync openssh-server netcat-openbsd iputils-ping dnsutils procps` |
 
@@ -451,12 +474,12 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 | Komponen | Pemilik | Output | Exit | Verifikasi |
 |---|---|---|---|---|
 | `check_network.sh` | Kia | stdout + log | 0/3 | Online → 0; adapter dicabut → 3 + lapisan yang gagal |
-| `fetch_weather.sh` | Kia | `raw/DATE/weather_HHMMSS.json` | 0/3/4 | `jq -e '.hourly.time\|length==24'` |
+| `fetch_weather.sh` | Kia | `raw/DATE/weather_HHMMSS.json` (path di stdout) | 0/3/4 | `jq -e '.hourly.time\|length==24'` |
 | `fetch_access_log.sh` | Kia | `raw/DATE/access.log` | 0/5 | Semua baris bertanggal `RUN_DATE` |
 | `transform_weather.sh` | Kia | `clean/DATE/weather_hourly.csv`, `weather_summary.csv` | 0/4 | 25 baris, kolom seragam, angka dicek manual |
 | `transform_access_log.sh` | Kia | `clean/DATE/access_summary.csv` | 0/5 | Dibandingkan `wc -l`, `sort \| uniq -c` manual |
 | `render_dashboard.sh` | Kia | `index.html`, `datasets/` | 0/5 | Tidak ada `{{`/`BLOCK:` tersisa; tautan CSV bisa diunduh |
-| `archive_old_data.sh` | Kia | `archive/DATE.tar.gz` | 0/5 | `--days 0` → arsip valid, folder asal terhapus |
+| `archive_old_data.sh` | Marvin | `archive/DATE.tar.gz` | 0/5 | `--days 0` → arsip valid, folder asal terhapus |
 | `run_pipeline.sh` | Kia | semua + `last_run.status` | 0/1 | Satu run lengkap tercatat |
 | `lib/common.sh` | Marvin | fungsi | — | Uji tiap fungsi |
 | `setup_system.sh` | Marvin | user, grup, permission, SSH | 0/5 | `ls -l`, `id`, uji `Permission denied` |
@@ -470,7 +493,7 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 
 ## 11. Yang masih terbuka
 
-- [ ] Tim menyetujui perubahan v2 (K5, K6, K11, K14–K20).
+- [x] Perubahan v2 (K5, K6, K11, K14–K20) disetujui 4 Des.
 - [ ] Favian: `git pull` via cron atau manual.
 - [ ] K2 nama proyek.
 - [ ] Uji API dan format `top` di **VM Debian** (Fase 2).

@@ -26,7 +26,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 
 **Tujuan:** mengubah data mentah (JSON dari API + access log Apache) menjadi CSV bersih dan ringkasan statistik yang tersimpan per tanggal.
 
-**Ketentuan dosen yang ditanggung:** R01–R08, R25 (arsip data lama), R28 (dataset CSV untuk diunduh); bersama Favian: R15, R27, R29 (isi dashboard).
+**Ketentuan dosen yang ditanggung:** R01–R08, R28 (dataset CSV untuk diunduh); bersama Favian: R15, R27, R29 (isi dashboard).
 
 **Pekerjaan utama:**
 - Script cek konektivitas jaringan (gateway, DNS, HTTP).
@@ -34,7 +34,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 - Script mengambil access log Apache hari ini.
 - Transformasi JSON → CSV dengan Linux pipeline (`jq`, `sed`, `awk`).
 - Statistik sederhana (min, max, rata-rata, total; hitungan status code & IP untuk log).
-- Penyimpanan per tanggal (`data/raw/YYYY-MM-DD`, `data/clean/YYYY-MM-DD`) dan pengarsipan data lama dengan `tar`/`gzip`.
+- Penyimpanan per tanggal (`data/raw/YYYY-MM-DD`, `data/clean/YYYY-MM-DD`). Pengarsipan data lama pindah ke SA (K23, 7 Des).
 - Orkestrator `run_pipeline.sh` dan data fallback.
 
 **Hasil yang diserahkan:** script pipeline, file CSV, kontrak format CSV, data fallback.
@@ -46,7 +46,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 
 **Profil beban kerja:** paling padat di **awal–tengah** proyek (4–7 Des). Banyak logika dan detail format data.
 
-**Yang ditunjukkan saat demo:** menjalankan pipeline, isi CSV dan ringkasan statistik, folder `raw`/`clean` per tanggal, arsip `.tar.gz`, fallback saat offline.
+**Yang ditunjukkan saat demo:** menjalankan pipeline, isi CSV dan ringkasan statistik, folder `raw`/`clean` per tanggal, fallback saat offline.
 
 ---
 
@@ -54,7 +54,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 
 **Tujuan:** menyiapkan dan mengamankan server Debian tempat semuanya berjalan, serta membuat pipeline berjalan otomatis dan aman.
 
-**Ketentuan dosen yang ditanggung:** R09–R14, R26 (SSH).
+**Ketentuan dosen yang ditanggung:** R09–R14, R25 (arsip data lama, sejak 7 Des), R26 (SSH).
 
 **Pekerjaan utama:**
 - Menyiapkan Debian 13 di VM integrasi: paket, zona waktu, jaringan VirtualBox (port forwarding agar dashboard bisa dibuka dari host).
@@ -64,6 +64,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 - Log eksekusi dan pencatatan resource (CPU load, RAM, disk, durasi).
 - Backup otomatis dengan `rsync` via **SSH key-based authentication** ke user lain (`wfbackup`), **dan** uji restore.
 - Pencatatan resource memakai `ps`/`top`; hanya user pipeline yang boleh mengeksekusi script & menulis ke `data/`.
+- Pengarsipan data lama dengan `tar`/`gzip` (`archive_old_data.sh`, K23).
 
 **Hasil yang diserahkan:** VM integrasi siap, crontab, `lib/common.sh` (fungsi log & resource), script backup/restore, dokumentasi permission.
 
@@ -74,7 +75,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 
 **Profil beban kerja:** padat di **awal** (setup lingkungan, 3–4 Des) dan **tengah** (cron, permission, backup). Banyak pengujian, termasuk uji "gagal" (permission ditolak, restore backup).
 
-**Yang ditunjukkan saat demo:** crontab dan bukti log hasil cron, resource log, uji permission ditolak, backup rsync via SSH tanpa password, dan restore.
+**Yang ditunjukkan saat demo:** crontab dan bukti log hasil cron, resource log, uji permission ditolak, backup rsync via SSH tanpa password, restore, dan arsip `.tar.gz`.
 
 ---
 
@@ -120,7 +121,7 @@ Dashboard HTML/CSS (R15) tidak jelas milik role mana. Dua opsi:
 
 | Aspek | Data Engineer | System Administrator | DevOps Engineer |
 |---|---|---|---|
-| Jumlah ketentuan dosen | 10 (R01–R08, R25, R28) | 7 (R09–R14, R26) | 5 (R16–R18, R30, R31) + template dashboard + integrasi |
+| Jumlah ketentuan dosen | 9 (R01–R08, R28) | 8 (R09–R14, R25, R26) | 5 (R16–R18, R30, R31) + template dashboard + integrasi |
 | Fokus | Logika data, ketelitian format | Konfigurasi sistem, keamanan, pengujian | Koordinasi, alur kerja, otomasi |
 | Waktu tersibuk | Tengah | Awal & tengah | Hari pertama & akhir |
 | Interaksi dengan anggota lain | Sedang | Sedang | Tinggi (integrasi) |

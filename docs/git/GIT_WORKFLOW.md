@@ -188,7 +188,17 @@ Rencana tag ada di `docs/architecture/ARCHITECTURE.md` §8.1 (`v0.1.0` skeleton 
 
 1. Buat repo **publik**, lalu push skeleton awal ke `main`, buat branch `dev` dari `main`, dan push.
 2. **Settings → Collaborators** → undang Kia dan Marvin.
-3. **Settings → Branches → Add branch protection rule** (atau *Rulesets*) untuk `main` dan `dev`:
-   - Require a pull request before merging
-   - Require approvals: **1**
+3. **Settings → Rules → Rulesets → New branch ruleset** (nama: `Branch protection`, Enforcement: **Active**):
+   - **Target branches:** *Add target → Include by pattern* → `main`, lalu `dev`. **Jangan pakai "All branches"**: aturan PR akan ikut berlaku untuk `feature/*`, sehingga branch fitur tidak bisa di-push (aturan ini mewajibkan commit dibuat di branch *non-target*).
+   - ☑ **Require a pull request before merging** → Required approvals: **1**. Pembuat PR tidak bisa meng-approve PR-nya sendiri, jadi setiap PR butuh review anggota lain.
+   - ☑ **Block force pushes**: riwayat `main`/`dev` tidak bisa ditulis ulang.
+   - ☑ **Restrict deletions**: `main`/`dev` tidak bisa dihapus.
+   - *Bypass list* dibiarkan kosong. Aturan juga berlaku untuk pemilik repo.
+   - *Allowed merge methods*: **Merge** saja (disarankan). Merge commit membuat percabangan terlihat jelas di `git log --graph`, dan ini berguna untuk demo R16.
 4. **Settings → General → Default branch** → `dev` (agar PR otomatis mengarah ke `dev`).
+
+Verifikasi dari terminal mana pun (repo publik, tanpa login):
+```bash
+curl -s https://api.github.com/repos/favianzd/mp-wsoj/rules/branches/main               # harus ada "pull_request"
+curl -s https://api.github.com/repos/favianzd/mp-wsoj/rules/branches/feature/contoh      # harus []
+```

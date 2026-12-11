@@ -289,11 +289,11 @@ H-1 before the demonstration, expected 13 December 2026.
 | Public API | Confirmed 2 Dec 2026: Open-Meteo, Surabaya (must still be re-tested from Debian VM) |
 | Project name | Provisional ("WeatherFlow") |
 | Detailed architecture | Approved 2 Dec 2026 (docs/architecture/ARCHITECTURE.md) |
-| Repository structure | Approved 2 Dec 2026 (ARCHITECTURE.md §3) |
+| Repository structure | Approved 2 Dec 2026 (ARCHITECTURE.md §3); pushed to github.com/favianzd/mp-wsoj on 3 Dec 2026 (main, dev, tag v0.1.0) |
 | Repository visibility | Confirmed 2 Dec 2026: public |
 | Backup every 6 h (K11), LC_ALL=C (K12), single RUN_DATE (K13) | Confirmed 2 Dec 2026 |
 | Scheduled `git pull` via cron | Pending, Favian's decision |
-| Architecture v2 changes from lecturer PDF (K5, K6, K11, K14–K20) | Proposed 3 Dec 2026, awaiting approval |
+| Architecture v2 changes from lecturer PDF (K5, K6, K11, K14–K20) | Confirmed 4 Dec 2026 |
 | CLAUDE.md excluded from public repo | Confirmed 3 Dec 2026 |
 
 Update this document whenever an important project decision changes.

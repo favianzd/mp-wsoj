@@ -57,7 +57,7 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 | R06 | Format **CSV bersih** [PPT, PDF] | `weather_hourly.csv`, `weather_summary.csv`, `access_summary.csv` (kontrak di ARCHITECTURE §6) | DE | Jumlah kolom seragam (`awk -F, '{print NF}' \| sort -u` → 1 nilai) | ⬜ |
 | R07 | **Ringkasan statistik sederhana** [PPT, PDF] | Cuaca: min/max/rata-rata suhu, total hujan, dll. Log: total request, IP unik, status code, top path | DE | Angka dicocokkan dengan perhitungan manual | ⬜ |
 | R08 † | Simpan terstruktur per tanggal: **`data/raw/YYYY-MM-DD/` dan `data/clean/YYYY-MM-DD/`** [PPT, PDF] | Persis nama folder dari dosen (sebelumnya kita memakai `processed`, sekarang diganti `clean`) | DE | `ls data/raw data/clean` menunjukkan folder per tanggal | ⬜ |
-| R25 † | **Mengarsipkan data lama (`tar`/`gzip`)** [PDF] | `archive_old_data.sh`: folder tanggal lebih tua dari N hari → `data/archive/YYYY-MM-DD.tar.gz`, cek isi arsip (`tar -tzf`), baru hapus folder asal | DE | Arsip terbentuk, isinya bisa dibaca, folder asal hilang hanya setelah arsip valid | ⬜ |
+| R25 † | **Mengarsipkan data lama (`tar`/`gzip`)** [PDF] | `archive_old_data.sh`: folder tanggal lebih tua dari N hari → `data/archive/YYYY-MM-DD.tar.gz`, cek isi arsip (`tar -tzf`), baru hapus folder asal | SA | Arsip terbentuk, isinya bisa dibaca, folder asal hilang hanya setelah arsip valid | ⬜ |
 
 ### B3. Otomatisasi, Keamanan & Backup — *(Process, Permission & SSH)*
 
@@ -84,9 +84,9 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 
 | ID | Ketentuan Dosen | Rencana Implementasi | Role | Verifikasi | Status |
 |---|---|---|---|---|---|
-| R16 † | Alur branching **(`main`, `dev`, fitur)** [PPT, PDF] | `main` ← `dev` ← `feature/<role>-<topik>`, merge via PR (sebelumnya `develop`, diganti `dev` sesuai dosen) | DO | Riwayat Git: branch fitur, PR, merge dari ketiga anggota | ⬜ |
-| R30 † | **`.gitignore` agar data mentah tidak ikut ter-commit** [PDF] | `.gitignore` mengecualikan `data/`, `logs/`, `backups/` + hook `pre-commit` menolak file tersebut | DO | `git check-ignore data/raw/x` cocok; commit paksa ditolak hook | 🟨 dibuat & diuji di Git Bash Windows (2 Des) |
-| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | ⬜ |
+| R16 † | Alur branching **(`main`, `dev`, fitur)** [PPT, PDF] | `main` ← `dev` ← `feature/<role>-<topik>`, merge via PR (sebelumnya `develop`, diganti `dev` sesuai dosen) | DO | Riwayat Git: branch fitur, PR, merge dari ketiga anggota | 🟨 `main` & `dev` ada di GitHub (3 Des); PR pertama: `feature/do-approve-arch-v2`; belum ada kontribusi Kia & Marvin |
+| R30 † | **`.gitignore` agar data mentah tidak ikut ter-commit** [PDF] | `.gitignore` mengecualikan `data/`, `logs/`, `backups/` + hook `pre-commit` menolak file tersebut | DO | `git check-ignore data/raw/x` cocok; commit paksa ditolak hook | 🟨 dibuat & diuji di Git Bash Windows (2 Des); commit pertama lolos tanpa file runtime/dokumen dosen (3 Des) |
+| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | 🟨 `v0.1.0` ada di GitHub (3 Des); tag milestone berikutnya menyusul |
 | R17 † | **Git hook (`post-merge` atau `post-commit`)** [PPT, PDF] | `post-merge` di VM integrasi (+ `pre-commit` untuk validasi di semua VM) | DO | `git pull` yang membawa perubahan → hook berjalan (terlihat di `logs/deploy.log`) | 🟨 `pre-commit` dibuat & lulus 8 skenario di Git Bash Windows; `post-merge` belum |
 | R18 † | Setiap pembaruan script di **`main`** → **pipeline otomatis dijalankan ulang** dan **memperbarui tampilan** web server [PPT, PDF] | `post-merge` (hanya di `main`) → `deploy.sh` (salin aset web) → `run_pipeline.sh` (ambil data, olah, render ulang) | DO | Ubah script/CSS → merge ke `main` → `git pull` → `pipeline.log` mencatat run baru dan tampilan berubah | ⬜ |
 
