@@ -163,8 +163,10 @@ STATUS=OK
 
 **Lihat tampilannya dari Windows:**
 ```bash
-sudo rm -rf /var/www/html/preview && sudo cp -r tmp/www /var/www/html/preview
+sudo rm -rf /var/www/html/preview && sudo cp -r tmp/www /var/www/html/preview && sudo chmod -R a+rX /var/www/html/preview
 ```
+`chmod -R a+rX` wajib. `tmp/www` dibuat pipeline dengan `umask 027`, jadi foldernya bermode `750`. `cp -r` menyalin mode itu, sehingga Apache (`www-data`) tidak bisa masuk folder dan menampilkan **403 Forbidden**. `a+rX` memberi izin baca untuk file dan izin masuk untuk folder.
+
 Buka `http://192.168.26.10/preview/`. Periksa: grafik 24 batang, badge `Pipeline OK`, tabel per jam, panel kesehatan, dan tautan unduh CSV.
 Lalu hapus: `sudo rm -rf /var/www/html/preview`.
 
@@ -276,11 +278,11 @@ git tag -n
 ### C6. Bukti riwayat Git (R16)
 
 ```bash
-git log --graph --oneline --decorate -30 origin/main
+git log --graph --oneline --decorate -16 origin/main
 ```
 Buka juga `https://github.com/favianzd/mp-wsoj/pulls?q=is%3Apr+is%3Aclosed`.
 
-> 📸 **S17 — Screenshot wajib (R16).** Isi: output `git log --graph` (terlihat cabang `feature/*` masuk `dev`, `dev` masuk `main`, dan tag) + daftar PR closed di GitHub (2 gambar boleh). Nama file: `S17_favian_git_history.png`.
+> 📸 **S17 — Screenshot wajib (R16).** Isi: satu layar output `git log --graph` (16 commit sudah cukup, tidak perlu scroll). Yang harus terlihat: merge rilis `dev` → `main` (#13, #16), merge `feature/*` → `dev` (#14, #15, #11), dan tag `v0.3.0`–`v0.5.0`. Tambahkan daftar PR closed di GitHub (2 gambar boleh). Nama file: `S17_favian_git_history.png`.
 
 > **CATATAN:** 📸 S16 (tampilan sebelum dan sesudah perubahan CSS lewat `main`) dipindah ke H5. Uji itu butuh satu perubahan CSS kecil lewat PR, dan waktunya tidak cukup hari ini.
 
