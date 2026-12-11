@@ -298,7 +298,7 @@ Setelah uji, jalankan lagi `./scripts/render_dashboard.sh >/dev/null` agar halam
 
 **1.5 Lihat tampilannya di browser** (opsional, jika VM-mu punya adapter Host-Only):
 ```bash
-sudo rm -rf /var/www/html/preview && sudo cp -r tmp/www /var/www/html/preview
+sudo rm -rf /var/www/html/preview && sudo cp -r tmp/www /var/www/html/preview && sudo chmod -R a+rX /var/www/html/preview
 ip -4 addr show | grep 192.168
 ```
 Buka `http://<IP Host-Only VM-mu>/preview/` dari Windows. Setelah selesai, hapus: `sudo rm -rf /var/www/html/preview`.
