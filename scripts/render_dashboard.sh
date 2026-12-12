@@ -54,6 +54,7 @@ metric_value() {
 }
 
 # ── 1. Dataset untuk diunduh (§6.9) ─────────────────────────────────────
+ensure_dir "$WF_DATA_DIR/clean"
 ensure_dir "$WF_WEB_ROOT"
 ensure_dir "$WF_WEB_ROOT/datasets"
 # --delete: tanggal yang sudah diarsipkan ikut hilang dari web.
