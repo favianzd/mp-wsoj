@@ -1,6 +1,6 @@
 # ARCHITECTURE & INTEGRATION CONTRACT — WeatherFlow
 
-Versi 2 · Diperbarui: 3 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026)
+Versi 2 · Diperbarui: 12 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026; K21–K27: 7–11 Des 2026)
 
 Dokumen ini adalah **kontrak kerja antar anggota**. Kalau semua script mengikuti kontrak ini, kode tiga orang yang ditulis terpisah bisa langsung disatukan. Perubahan kontrak **wajib** dibicarakan dulu, lalu dokumen ini diperbarui di PR tersendiri.
 
@@ -78,7 +78,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 │         └─► /var/www/html/datasets/DATE/*.csv  (tautan unduh)                                            │
 │     7 archive_old_data.sh  DATE > 3 hari ──► data/archive/DATE.tar.gz                                    │
 │                                                                                                          │
-│  Apache2 [Marvin] ──► http://localhost:8080 (browser host) ── kunjungan ──► access.log (run berikutnya)  │
+│  Apache2 [Marvin] ──► http://192.168.26.10 (Host-Only) ── kunjungan ──► access.log (run berikutnya)      │
 │                                                                                                          │
 │  sudo -u weatherflow git pull origin main                                                                │
 │     └─► hooks/post-merge [Favian] (hanya main) ─► deploy.sh ─► salin style.css ─► run_pipeline.sh        │
@@ -98,7 +98,7 @@ mp-wsoj/
 ├── .gitattributes             ← paksa LF
 ├── config/
 │   ├── weatherflow.conf       ← variabel bersama (§4)                         [Marvin]
-│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin] ✔ draf
+│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin]
 │   └── weatherflow.cron       ← isi crontab                                    [Marvin]
 ├── scripts/
 │   ├── lib/common.sh          ← log, resource (top/ps), error handling         [Marvin]
@@ -115,7 +115,7 @@ mp-wsoj/
 │   ├── deploy.sh                                                               [Favian]
 │   └── admin/setup_system.sh  ← user, grup, folder, permission, SSH backup     [Marvin]
 ├── hooks/
-│   ├── pre-commit                                                              [Favian] ✔ dibuat
+│   ├── pre-commit                                                              [Favian]
 │   └── post-merge                                                              [Favian]
 ├── web/
 │   ├── template.html                                                           [Favian]
@@ -496,6 +496,6 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 ## 11. Yang masih terbuka
 
 - [x] Perubahan v2 (K5, K6, K11, K14–K20) disetujui 4 Des.
-- [ ] Favian: `git pull` via cron atau manual.
+- [x] Favian: `git pull` via cron atau manual (diputuskan manual di K27, 11 Des).
 - [ ] K2 nama proyek.
-- [ ] Uji API dan format `top` di **VM Debian** (Fase 2).
+- [x] Uji API dan format `top` di **VM Debian** (terverifikasi 7 Des, `FASE2_SETUP_VM.md` §H).

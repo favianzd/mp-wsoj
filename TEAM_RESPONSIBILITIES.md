@@ -1,6 +1,6 @@
 # TEAM RESPONSIBILITIES — Materi Briefing Pembagian Role
 
-Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai `Alur Kerja Mini Project.pdf`) — Favian (DevOps Engineer), Kia (Data Engineer), Marvin (System Administrator); dashboard memakai Opsi A. Lihat §7. Rincian file per anggota ada di `docs/architecture/ARCHITECTURE.md` §3 dan §9.
+Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai `Alur Kerja Mini Project.pdf`) — Favian (DevOps Engineer), Kia (Data Engineer), Marvin (System Administrator); dashboard memakai Opsi A. Lihat §7. Rincian file per anggota ada di `docs/architecture/ARCHITECTURE.md` §3 dan §10.
 
 ---
 
@@ -57,7 +57,7 @@ Status: **Role sudah disepakati 2 Desember 2026** (tugas diperbarui 3 Des sesuai
 **Ketentuan dosen yang ditanggung:** R09–R14, R25 (arsip data lama, sejak 7 Des), R26 (SSH).
 
 **Pekerjaan utama:**
-- Menyiapkan Debian 13 di VM integrasi: paket, zona waktu, jaringan VirtualBox (port forwarding agar dashboard bisa dibuka dari host).
+- Menyiapkan Debian 13 di VM integrasi: paket, zona waktu, jaringan VirtualBox (Host-Only `http://192.168.26.10` sesuai K21, agar dashboard bisa dibuka dari host).
 - Instalasi dan konfigurasi Apache; memahami DocumentRoot dan lokasi log.
 - User khusus pipeline, grup, `chown`/`chmod`, akses baca log Apache.
 - Cron untuk pipeline dan backup.

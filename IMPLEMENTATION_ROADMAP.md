@@ -3,7 +3,7 @@
 
 ## Project Status
 
-Current phase: Phase 3 onward, scheduled day by day in `docs/plan/RENCANA_KERJA.md` (H2–H8, approved 7 Dec 2026). Phase 2 completed on all three VMs.
+Current phase: Phase 9 (final audit, UI redesign, tag `v1.0.0`, report, and presentation). Phases 0–8 (including 18/18 E2E integration testing on the integration VM) completed on 11 Dec 2026; see `docs/plan/RENCANA_KERJA.md`.
 
 Deadline:
 - Report: 13 December 2026.
