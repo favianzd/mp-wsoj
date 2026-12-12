@@ -1,4 +1,4 @@
-# WeatherFlow *(nama provisional)*
+# WeatherFlow
 
 **End-to-End Automated Data Pipeline & Self-Hosted Data Portal**
 Mini Project Workshop Sistem Operasi dan Jaringan.
@@ -10,7 +10,7 @@ Sistem yang secara otomatis:
 4. Menyajikan hasilnya di dashboard HTML + CSS melalui Apache.
 5. Dikelola dengan Git: alur branching, git hook, dan deploy otomatis.
 
-> Status: **tahap persiapan** — kode pipeline belum ditulis.
+> Status: **implementasi & uji E2E selesai (11 Des 2026)** — seluruh pipeline, cron, backup/restore, hooks, dan dashboard lolos uji E2E 18/18 di VM integrasi (`v0.1.0`–`v0.5.0`); berikutnya audit akhir, redesign UI, tag `v1.0.0`, laporan, dan presentasi.
 
 ## Tim
 
@@ -60,6 +60,9 @@ docs/      arsitektur, panduan, laporan
 | [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) | Fase pengerjaan |
 | [docs/guides/FASE2_SETUP_VM.md](docs/guides/FASE2_SETUP_VM.md) | Setup Debian 13 & Apache |
 | [docs/plan/RENCANA_KERJA.md](docs/plan/RENCANA_KERJA.md) | Jadwal harian H2–H8 per anggota + tautan panduan harian |
+| [docs/plan/REDESIGN_UI.md](docs/plan/REDESIGN_UI.md) | Rencana redesign dashboard (batasan, langkah, keputusan) |
+| [docs/reports/AUDIT_AKHIR.md](docs/reports/AUDIT_AKHIR.md) | Laporan audit akhir sistem (12 Des) |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Catatan masalah nyata, solusi, verifikasi, dan rencana cadangan demo |
 
 ## Atribusi data
 

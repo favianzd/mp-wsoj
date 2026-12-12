@@ -2,7 +2,7 @@
 
 Penanggung jawab: **Marvin (System Administrator)**. Langkah 1–7 dijalankan **setiap anggota** di VM masing-masing. Langkah 8 hanya untuk **VM integrasi** di laptop Favian.
 
-Hasil setiap langkah dicatat di tabel §10 untuk bukti laporan.
+Hasil setiap langkah dicatat di tabel §H untuk bukti laporan.
 
 ---
 

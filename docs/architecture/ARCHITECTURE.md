@@ -1,6 +1,6 @@
 # ARCHITECTURE & INTEGRATION CONTRACT — WeatherFlow
 
-Versi 2 · Diperbarui: 3 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026)
+Versi 2 · Diperbarui: 12 Desember 2026 · Status: **Disetujui** (v1: 2 Des 2026; perubahan v2 dari `Alur Kerja Mini Project.pdf`: 4 Des 2026; K21–K27: 7–11 Des 2026)
 
 Dokumen ini adalah **kontrak kerja antar anggota**. Kalau semua script mengikuti kontrak ini, kode tiga orang yang ditulis terpisah bisa langsung disatukan. Perubahan kontrak **wajib** dibicarakan dulu, lalu dokumen ini diperbarui di PR tersendiri.
 
@@ -25,7 +25,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | # | Keputusan | Status | Alasan singkat |
 |---|---|---|---|
 | K1 | API: Open-Meteo `/v1/forecast`, Surabaya, 4 variabel hourly | Disetujui 2 Des | Tanpa API key, data numerik, kuota jauh di atas kebutuhan. "Cuaca" juga disebut dosen sebagai contoh |
-| K2 | Nama proyek "WeatherFlow" | **Provisional** | Belum dikonfirmasi tim |
+| K2 | Nama proyek "WeatherFlow" | Disetujui 12 Des | Sudah dipakai di semua path (`/opt/weatherflow`), config, dan dashboard; audit akhir A16 |
 | K3 | Instalasi di `/opt/weatherflow`, user sistem `weatherflow` | Disetujui 2 Des | FHS + least privilege. PDF mewajibkan "user khusus pipeline" |
 | K4 | Folder tanggal `YYYY-MM-DD` | Disetujui 2 Des | Sama dengan format di PDF |
 | K5 † | Branching `main` ← **`dev`** ← `feature/*` | Disetujui 4 Des (berubah 3 Des) | PDF menyebut nama `dev` (sebelumnya `develop`) |
@@ -50,7 +50,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
 | K25 | Rincian H3: `fetch_access_log.sh` juga membaca `access.log.1`; `transform_weather.sh` menerima path JSON (argumen) dan `DATA_SOURCE` (env), kolom `date` ringkasan = tanggal data; script yang di-source (`lib/`) bermode `600`; clone deploy memakai `core.fileMode false`; `post-merge` hanya deploy jika branch `main` **dan** user `weatherflow`; `run_pipeline.sh` mengunci dengan `flock -w "${WF_LOCK_WAIT:-0}"` | Disetujui 8 Des | Rotasi log tengah hari; fallback memakai file lain; `git pull` tidak terhalang mode `700`; anggota lain tidak ikut men-deploy; deploy menunggu run cron |
 | K26 | Rincian H4: `run_pipeline.sh` menulis `last_run.status` **sebelum** render dan **selalu** me-render (juga saat FAIL; render gagal → `FAIL`/`render_dashboard`); fallback hanya untuk cuaca (dipakai jika `check_network` atau `fetch_weather` gagal; file fallback tidak ada → `FAIL`/`fetch_weather`); `DEGRADED` = exit 0; arsip gagal = WARN; lock gagal → exit 1 tanpa menulis status. `render_dashboard.sh` membaca file status dengan `awk` (tidak di-`source`); status yang belum ada → `BELUM`, nilai kosong → `-`; placeholder dicek sebelum blok disisipkan; `style.css` hanya disalin jika belum ada. `backup.sh`: sumber tanpa `/` di akhir → tujuan berisi `clean/` dan `archive/`; `ConnectTimeout=10`; `backup.status` ditulis juga saat gagal (exit 6). `restore.sh [folder]`: default `$WF_HOME/tmp/restore-<RUN_ID>`, menolak folder data asli. `weatherflow.cron` memuat `SHELL`, `PATH`, `MAILTO=""`; dipasang dengan `crontab -u weatherflow <file>`. Rilis `dev` → `main` selalu dengan **merge commit** | Disetujui 10 Des | Dashboard selalu menunjukkan hasil run terakhir, termasuk tahap yang gagal (R29); isi file status tidak pernah dieksekusi; folder backup tidak tercampur; restore tidak menimpa data live; cron punya environment yang jelas; tag bisa dipasang di merge commit yang sudah di-review |
-| K27 | Rincian H5: kebenaran data diuji `tests/test_data.sh` (33 pemeriksaan; setiap angka dihitung ulang dengan `jq` dari JSON mentah dan `grep` dari access log mentah, lalu dicocokkan dengan dataset web dan dashboard). Deploy dipicu **manual** dengan `git pull origin main` sebagai `weatherflow` (tidak dijadwalkan cron). Tag `v1.0.0` dipasang setelah audit akhir dan redesign | Diusulkan 11 Des (menunggu konfirmasi Favian) | Uji tidak memakai ulang kode transform, jadi bug transform terlihat; deploy saat demo terkendali dan bisa diperlihatkan langkah demi langkah; `v1.0.0` = versi demo |
+| K27 | Rincian H5: kebenaran data diuji `tests/test_data.sh` (33 pemeriksaan; setiap angka dihitung ulang dengan `jq` dari JSON mentah dan `grep` dari access log mentah, lalu dicocokkan dengan dataset web dan dashboard). Deploy dipicu **manual** dengan `git pull origin main` sebagai `weatherflow` (tidak dijadwalkan cron). Tag `v1.0.0` dipasang setelah audit akhir dan redesign | Disetujui 11 Des | Uji tidak memakai ulang kode transform, jadi bug transform terlihat; deploy saat demo terkendali dan bisa diperlihatkan langkah demi langkah; `v1.0.0` = versi demo |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -78,7 +78,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 │         └─► /var/www/html/datasets/DATE/*.csv  (tautan unduh)                                            │
 │     7 archive_old_data.sh  DATE > 3 hari ──► data/archive/DATE.tar.gz                                    │
 │                                                                                                          │
-│  Apache2 [Marvin] ──► http://localhost:8080 (browser host) ── kunjungan ──► access.log (run berikutnya)  │
+│  Apache2 [Marvin] ──► http://192.168.26.10 (Host-Only) ── kunjungan ──► access.log (run berikutnya)      │
 │                                                                                                          │
 │  sudo -u weatherflow git pull origin main                                                                │
 │     └─► hooks/post-merge [Favian] (hanya main) ─► deploy.sh ─► salin style.css ─► run_pipeline.sh        │
@@ -98,7 +98,7 @@ mp-wsoj/
 ├── .gitattributes             ← paksa LF
 ├── config/
 │   ├── weatherflow.conf       ← variabel bersama (§4)                         [Marvin]
-│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin] ✔ draf
+│   ├── apache/weatherflow.conf ← virtual host Apache (§9)                      [Marvin]
 │   └── weatherflow.cron       ← isi crontab                                    [Marvin]
 ├── scripts/
 │   ├── lib/common.sh          ← log, resource (top/ps), error handling         [Marvin]
@@ -115,7 +115,7 @@ mp-wsoj/
 │   ├── deploy.sh                                                               [Favian]
 │   └── admin/setup_system.sh  ← user, grup, folder, permission, SSH backup     [Marvin]
 ├── hooks/
-│   ├── pre-commit                                                              [Favian] ✔ dibuat
+│   ├── pre-commit                                                              [Favian]
 │   └── post-merge                                                              [Favian]
 ├── web/
 │   ├── template.html                                                           [Favian]
@@ -426,7 +426,7 @@ Tag (annotated, di `main`):
 | `v0.3.0` | Cleaning, CSV, statistik, arsip |
 | `v0.4.0` | Cron, permission, resource, backup |
 | `v0.5.0` | Dashboard + auto-deploy |
-| `v1.0.0` | Lolos uji end-to-end, siap demo |
+| `v1.0.0` | Lolos uji end-to-end, audit akhir, dan redesign; versi yang dipakai saat demo (K27) |
 
 ```bash
 git tag -a v0.1.0 -m "Skeleton repo dan kontrak arsitektur"
@@ -454,7 +454,7 @@ Aktifkan per clone: `git config core.hooksPath hooks`.
 
 Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 
-**Diusulkan (K27, 11 Des):** `git pull` dijalankan manual, tidak dijadwalkan cron. Saat demo, penarikan kode dan deploy bisa diperlihatkan langkah demi langkah.
+**Disetujui (K27, 11 Des):** `git pull` dijalankan manual, tidak dijadwalkan cron. Saat demo, penarikan kode dan deploy bisa diperlihatkan langkah demi langkah.
 
 ---
 
@@ -496,6 +496,6 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 ## 11. Yang masih terbuka
 
 - [x] Perubahan v2 (K5, K6, K11, K14–K20) disetujui 4 Des.
-- [ ] Favian: `git pull` via cron atau manual.
-- [ ] K2 nama proyek.
-- [ ] Uji API dan format `top` di **VM Debian** (Fase 2).
+- [x] Favian: `git pull` via cron atau manual (diputuskan manual di K27, 11 Des).
+- [x] K2 nama proyek: "WeatherFlow" (disetujui 12 Des).
+- [x] Uji API dan format `top` di **VM Debian** (terverifikasi 7 Des, `FASE2_SETUP_VM.md` §H).
