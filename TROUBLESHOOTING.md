@@ -336,8 +336,8 @@ Dokumen ini merangkum masalah **nyata yang pernah terjadi atau direproduksi** se
 - **Cara verifikasi:** `sudo apache2ctl -S` menampilkan `default server weatherflow.local (/etc/apache2/sites-enabled/weatherflow.conf:...)`, `ls /etc/apache2/sites-enabled/` hanya berisi `weatherflow.conf`, dan `http://192.168.26.10` menampilkan dashboard WeatherFlow.
 - **Sumber:** `docs/guides/FASE2_SETUP_VM.md` Langkah 6 & 6c (temuan 7 Des, VM integrasi); `docs/architecture/ARCHITECTURE.md` K22.
 
-### 8.2 `render_dashboard.sh` gagal (exit 5) saat `$WF_DATA_DIR/clean` belum ada `[Pernah terjadi]`
-- **Gejala:** Pada direktori kerja baru di mana `data/clean` belum pernah terbentuk, jika `run_pipeline.sh` gagal di tahap awal (misalnya `fetch_weather` tanpa fallback), `render_dashboard.sh` ikut gagal dengan exit `5` (`rsync dataset ke .../datasets gagal`), sehingga panel kesehatan `FAIL` tidak ter-render.
+### 8.2 `render_dashboard.sh` gagal (exit 5) saat `$WF_DATA_DIR/clean` belum ada `[Antisipasi demo]`
+- **Gejala (ditemukan lewat pembacaan kode saat audit akhir, belum pernah terlihat di VM):** Pada direktori kerja baru di mana `data/clean` belum pernah terbentuk, jika `run_pipeline.sh` gagal di tahap awal (misalnya `fetch_weather` tanpa fallback), `render_dashboard.sh` ikut gagal dengan exit `5` (`rsync dataset ke .../datasets gagal`), sehingga panel kesehatan `FAIL` tidak ter-render.
 - **Penyebab:** `scripts/render_dashboard.sh` sebelumnya hanya memanggil `ensure_dir` untuk `$WF_WEB_ROOT` dan `$WF_WEB_ROOT/datasets`, belum untuk `$WF_DATA_DIR/clean` sebelum `rsync` (ditemukan saat audit akhir 12 Des).
 - **Solusi:** Sudah diperbaiki di commit `3fae879` (PR #23) dengan menambahkan `ensure_dir "$WF_DATA_DIR/clean"` sebelum `rsync`. Tarik perubahan terbaru ke VM integrasi lewat `sudo -u weatherflow git pull origin main`.
 - **Cara verifikasi:** Di VM integrasi setelah deploy, jalankan `sudo -u weatherflow /opt/weatherflow/scripts/render_dashboard.sh` → exit `0`, dan `sudo -u weatherflow /opt/weatherflow/tests/test_data.sh` → `33 lulus, 0 gagal`.
