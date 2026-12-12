@@ -126,7 +126,7 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 
 ## E. Hal yang BUKAN ketentuan dosen
 
-- Nama "WeatherFlow" → keputusan tim (masih provisional).
+- Nama "WeatherFlow" → disetujui 12 Des (K2).
 - Open-Meteo → pilihan tim (dosen hanya memberi contoh "cuaca").
 - Info server (uptime/load/disk) di dashboard → rekomendasi. **Status kesehatan pipeline sekarang wajib** (R29).
 - Data fallback → rekomendasi keandalan demo.

@@ -1,4 +1,4 @@
-# WeatherFlow *(nama provisional)*
+# WeatherFlow
 
 **End-to-End Automated Data Pipeline & Self-Hosted Data Portal**
 Mini Project Workshop Sistem Operasi dan Jaringan.
@@ -60,6 +60,8 @@ docs/      arsitektur, panduan, laporan
 | [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) | Fase pengerjaan |
 | [docs/guides/FASE2_SETUP_VM.md](docs/guides/FASE2_SETUP_VM.md) | Setup Debian 13 & Apache |
 | [docs/plan/RENCANA_KERJA.md](docs/plan/RENCANA_KERJA.md) | Jadwal harian H2–H8 per anggota + tautan panduan harian |
+| [docs/plan/REDESIGN_UI.md](docs/plan/REDESIGN_UI.md) | Rencana redesign dashboard (batasan, langkah, keputusan) |
+| [docs/reports/AUDIT_AKHIR.md](docs/reports/AUDIT_AKHIR.md) | Laporan audit akhir sistem (12 Des) |
 
 ## Atribusi data
 

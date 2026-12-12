@@ -25,7 +25,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | # | Keputusan | Status | Alasan singkat |
 |---|---|---|---|
 | K1 | API: Open-Meteo `/v1/forecast`, Surabaya, 4 variabel hourly | Disetujui 2 Des | Tanpa API key, data numerik, kuota jauh di atas kebutuhan. "Cuaca" juga disebut dosen sebagai contoh |
-| K2 | Nama proyek "WeatherFlow" | **Provisional** | Belum dikonfirmasi tim |
+| K2 | Nama proyek "WeatherFlow" | Disetujui 12 Des | Sudah dipakai di semua path (`/opt/weatherflow`), config, dan dashboard; audit akhir A16 |
 | K3 | Instalasi di `/opt/weatherflow`, user sistem `weatherflow` | Disetujui 2 Des | FHS + least privilege. PDF mewajibkan "user khusus pipeline" |
 | K4 | Folder tanggal `YYYY-MM-DD` | Disetujui 2 Des | Sama dengan format di PDF |
 | K5 † | Branching `main` ← **`dev`** ← `feature/*` | Disetujui 4 Des (berubah 3 Des) | PDF menyebut nama `dev` (sebelumnya `develop`) |
@@ -497,5 +497,5 @@ Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 
 - [x] Perubahan v2 (K5, K6, K11, K14–K20) disetujui 4 Des.
 - [x] Favian: `git pull` via cron atau manual (diputuskan manual di K27, 11 Des).
-- [ ] K2 nama proyek.
+- [x] K2 nama proyek: "WeatherFlow" (disetujui 12 Des).
 - [x] Uji API dan format `top` di **VM Debian** (terverifikasi 7 Des, `FASE2_SETUP_VM.md` §H).

@@ -3,14 +3,14 @@
 
 ## 1. Project Identity
 
-Working title: WeatherFlow (Provisional)
+Project name: WeatherFlow (final, 12 Dec 2026)
 
 Project concept:
 End-to-End Automated Data Pipeline & Self-Hosted Data Portal.
 
 The team will build an automated system that retrieves public API data and local web server logs, processes them using Linux and Bash pipelines, stores and backs up the results, and presents the processed data through a locally hosted Apache web portal.
 
-The project name ("WeatherFlow") remains provisional (K2); the public API dataset (Open-Meteo, Surabaya) was confirmed on 2 Dec 2026.
+The project name "WeatherFlow" was confirmed on 12 Dec 2026 (K2); the public API dataset (Open-Meteo, Surabaya) was confirmed on 2 Dec 2026.
 
 ## 2. Academic Requirements
 
@@ -287,7 +287,7 @@ H-1 before the demonstration, expected 13 December 2026.
 | Final roles | Confirmed 2 Dec 2026 (Favian=DevOps, Kia=Data Engineer, Marvin=SysAdmin) |
 | Dashboard ownership | Confirmed 2 Dec 2026 (Option A) |
 | Public API | Confirmed 2 Dec 2026: Open-Meteo, Surabaya (verified from Debian 13 VM on 7 Dec and E2E 11 Dec 2026) |
-| Project name | Provisional ("WeatherFlow") |
+| Project name | Confirmed 12 Dec 2026: "WeatherFlow" (K2) |
 | Detailed architecture | Approved 2 Dec 2026 (docs/architecture/ARCHITECTURE.md) |
 | Repository structure | Approved 2 Dec 2026 (ARCHITECTURE.md §3); pushed to github.com/favianzd/mp-wsoj on 3 Dec 2026 (main, dev, tag v0.1.0) |
 | Repository visibility | Confirmed 2 Dec 2026: public |
