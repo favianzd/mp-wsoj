@@ -9,7 +9,7 @@
 > **Aturan penting saat tampil:**
 > 1. **Demo tidak boleh bergantung pada internet.** Semua langkah demo dapat berjalan lokal di VM integrasi (`192.168.26.10` via Host-Only), termasuk jalur fallback saat API tidak terjangkau.
 > 2. **Code freeze mulai Minggu, 13 Desember 2026.** Tidak ada merge atau commit baru ke `main` saat demo; tag `v1.0.0` sudah terpasang sebelumnya (K27).
-> 3. **Penyebutan bagian dashboard** memakai enam judul section berikut secara konsisten: **Ringkasan hari ini**, **Suhu per jam**, **Dataset CSV**, **Akses web server**, **Kesehatan pipeline**, dan **Server**.
+> 3. **Penyebutan bagian dashboard** memakai enam judul section berikut secara konsisten: **Cuaca hari ini**, **Suhu per jam**, **Dataset CSV**, **Akses web server**, **Kesehatan pipeline**, dan **Server**.
 
 ---
 
@@ -166,9 +166,9 @@ Naskah di bawah disusun sesuai urutan tampil agar mudah diikuti saat gladi, leng
 - **Yang mengetik / mengoperasikan:** Favian (browser Windows)
 - **Pembicara:** Favian
 - **Aksi:** Pindah ke tab browser `http://192.168.26.10`, tekan `Ctrl+F5`, lalu gulir perlahan melewati enam bagian dashboard.
-- **Output yang diharapkan:** Halaman dashboard terbuka dari Apache VM melalui IP Host-Only `192.168.26.10` tanpa error, menampilkan keenam section: **Ringkasan hari ini**, **Suhu per jam**, **Dataset CSV**, **Akses web server**, **Kesehatan pipeline**, dan **Server** *(tangkapan akhir pasca-redesign: cek saat gladi)*.
+- **Output yang diharapkan:** Halaman dashboard terbuka dari Apache VM melalui IP Host-Only `192.168.26.10` tanpa error, menampilkan keenam section: **Cuaca hari ini**, **Suhu per jam**, **Dataset CSV**, **Akses web server**, **Kesehatan pipeline**, dan **Server**.
 - **Kalimat yang diucapkan (Favian):**
-  > "Ini tampilan portal **WeatherFlow** yang disajikan Apache dari VM Debian di alamat Host-Only `192.168.26.10`. Halaman ini murni HTML dan CSS statis hasil generate Bash tanpa JavaScript. Di sini terlihat enam bagian utama: **Ringkasan hari ini**, data **Suhu per jam**, tautan unduh **Dataset CSV**, statistik **Akses web server**, panel **Kesehatan pipeline** beserta status backup, serta informasi **Server**. Sekarang Kia akan mendemokan eksekusi pipeline-nya di terminal."
+  > "Ini tampilan portal **WeatherFlow** yang disajikan Apache dari VM Debian di alamat Host-Only `192.168.26.10`. Halaman ini murni HTML dan CSS statis hasil generate Bash tanpa JavaScript. Di sini terlihat enam bagian utama: **Cuaca hari ini**, data **Suhu per jam**, tautan unduh **Dataset CSV**, statistik **Akses web server**, panel **Kesehatan pipeline** beserta status backup, serta informasi **Server**. Sekarang Kia akan mendemokan eksekusi pipeline-nya di terminal."
 
 ### Langkah 2 — Satu Run Pipeline Manual & `last_run.status` *(10:35–11:15 · 40 detik)*
 - **Yang mengetik:** Favian (terminal SSH di `/opt/weatherflow`)
