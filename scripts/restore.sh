@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../config/weatherflow.conf"
 source "$SCRIPT_DIR/lib/common.sh"
 
-require_cmd rsync ssh diff
+require_cmd rsync ssh diff awk
 
 dest="${1:-$WF_HOME/tmp/restore-$RUN_ID}"
 ensure_dir "$dest"
@@ -33,7 +33,7 @@ for part in clean archive; do
         log_info "restore $part identik dengan data asli"
     else
         echo "DIFF $part: BERBEDA ($(grep -c '' <<< "$diff_out") baris perbedaan)"
-        printf '%s\n' "$diff_out" | head -10
+        printf '%s\n' "$diff_out" | awk 'NR <= 10'
         log_warn "restore $part berbeda dengan data asli (wajar jika ada run baru setelah backup terakhir)"
     fi
 done
