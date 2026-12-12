@@ -200,3 +200,22 @@ git tag -a v1.0.0 -m "Rilis siap demo: E2E lulus, audit akhir, dan redesign UI"
 git push origin v1.0.0
 git tag -n
 ```
+
+---
+
+## 8. Hasil Verifikasi di VM Integrasi (12 Des 2026, setelah rilis #28)
+
+Dijalankan Favian di `/opt/weatherflow` setelah `sudo -u weatherflow git pull origin main` (`main` = `0c1a214`).
+
+| Uji | Perintah | Hasil |
+|---|---|---|
+| Auto-deploy | `git pull origin main` → `post-merge` → `deploy.sh` | `deploy OK (0c1a214, 6s)`, pipeline `STATUS=OK DATA_SOURCE=api` |
+| Data + dashboard (mode `api`) | `sudo -u weatherflow ./tests/test_data.sh` | `Hasil: 33 lulus, 0 gagal` |
+| Fungsi bersama | `sudo -u weatherflow ./tests/test_common.sh` | `Hasil: 19 lulus, 0 gagal` |
+| Backup + restore (A01) | `backup.sh` lalu `restore.sh` | `BACKUP_STATUS=OK files_transferred=6`; `DIFF clean: IDENTIK`, `DIFF archive: IDENTIK` |
+| Render tanpa `data/clean` (A02) | `render_dashboard.sh` dengan `WF_DATA_DIR`/`WF_WEB_ROOT` di `/tmp/wf-a02` | `exit=0`, halaman berisi "Belum ada data cuaca" |
+| Fallback offline | `env API_HOST=offline.invalid ./scripts/run_pipeline.sh` | `STATUS=DEGRADED DATA_SOURCE=fallback`; badge kuning dan chip `sumber: fallback` tampil; `test_data.sh` 33/33 |
+| Pemulihan | `./scripts/run_pipeline.sh` | `STATUS=OK DATA_SOURCE=api` |
+| Tag | `git tag -a v1.0.0 0c1a214` + `git push origin v1.0.0` | Tag ada di GitHub; `git tag -n` menampilkan `v0.1.0`–`v1.0.0` |
+
+Kesimpulan: semua catatan verdict §1 yang bisa diuji di VM sudah tertutup. Sisa pekerjaan adalah laporan PBL, slide, dan gladi (R20–R24).

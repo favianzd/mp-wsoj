@@ -10,7 +10,7 @@ Sumber ketentuan dosen (dosen: Yesta Medya Mahardhika, M.T.):
 
 Kedua dokumen **sama-sama wajib**. PDF memperinci PPT dan tidak bertentangan dengannya.
 
-Diperbarui: 11 Desember 2026 · Status proyek: **H5 selesai — uji end-to-end 18/18 lulus di VM integrasi**; berikutnya audit akhir, redesign, laporan, dan presentasi
+Diperbarui: 12 Desember 2026 · Status proyek: **`v1.0.0` (versi demo) terpasang** setelah audit akhir, redesign UI, dan uji ulang di VM integrasi; berikutnya laporan, slide, gladi, dan presentasi
 
 ## Cara membaca dokumen ini
 
@@ -75,7 +75,7 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 | ID | Ketentuan Dosen | Rencana Implementasi | Role | Verifikasi | Status |
 |---|---|---|---|---|---|
 | R14 | **Apache** (PDF: "Nginx atau Apache") [PPT, PDF] | `apache2`, DocumentRoot `/var/www/html` | SA | Halaman terbuka dari browser host | ✅ 11 Des — uji E2E #13 (`/` → 200, `/datasets/` → 403) · 📸 S14 |
-| R15 † | Dashboard **statis**, **HTML yang di-generate oleh Bash script**, HTML + CSS [PPT, PDF] | `render_dashboard.sh` mengisi `web/template.html`; tanpa JavaScript/backend | DO (template) + DE (render) | Halaman menampilkan data terbaru setelah pipeline jalan | ✅ 11 Des — uji E2E #14 (bagian 4 `test_data.sh` lulus) · 📸 S14 |
+| R15 † | Dashboard **statis**, **HTML yang di-generate oleh Bash script**, HTML + CSS [PPT, PDF] | `render_dashboard.sh` mengisi `web/template.html`; tanpa JavaScript/backend | DO (template) + DE (render) | Halaman menampilkan data terbaru setelah pipeline jalan | ✅ 11 Des — uji E2E #14 (bagian 4 `test_data.sh` lulus) · 📸 S14 · 12 Des: dashboard hasil redesign (#26) di-deploy lewat `post-merge`, `test_data.sh` 33/33 (mode `api` dan `fallback`) |
 | R27 † | Dashboard berisi **ringkasan data terbaru** [PDF] | Kartu statistik cuaca + ringkasan access log | DO + DE | Angka di dashboard = isi CSV terbaru | ✅ 11 Des — uji E2E #14 (angka dashboard = CSV) · 📸 S14 |
 | R28 † | Dashboard berisi **tautan unduh dataset bersih (CSV)** [PDF] | Render menyalin CSV bersih ke `/var/www/html/datasets/YYYY-MM-DD/` dan membuat tautannya | DE (+ DO untuk tampilan) | Klik tautan → file CSV terunduh dan isinya benar | ✅ 11 Des — uji E2E #14 (tautan unduh ada) · 📸 S22 |
 | R29 † | Dashboard berisi **status kesehatan pipeline** [PDF] | Panel dari `last_run.status` + `backup.status`: status, waktu run, sumber data, durasi, tahap gagal, backup terakhir | DO + DE | Paksa run gagal → panel menunjukkan FAIL dan tahap yang gagal | ✅ 11 Des — uji E2E #9 (`FAILED_STEP=fetch_access_log`) · 📸 S21 (DEGRADED dan FAIL) |
@@ -86,7 +86,7 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 |---|---|---|---|---|---|
 | R16 † | Alur branching **(`main`, `dev`, fitur)** [PPT, PDF] | `main` ← `dev` ← `feature/<role>-<topik>`, merge via PR (sebelumnya `develop`, diganti `dev` sesuai dosen) | DO | Riwayat Git: branch fitur, PR, merge dari ketiga anggota | ✅ 11 Des — uji E2E #15; PR dari ketiga anggota (#1–#20), rilis `dev` → `main` dengan merge commit · 📸 S17 |
 | R30 † | **`.gitignore` agar data mentah tidak ikut ter-commit** [PDF] | `.gitignore` mengecualikan `data/`, `logs/`, `backups/` + hook `pre-commit` menolak file tersebut | DO | `git check-ignore data/raw/x` cocok; commit paksa ditolak hook | ✅ 11 Des — `pre-commit` menolak file `data/` dan script ber-syntax error · 📸 S09 |
-| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | 🟨 `v0.1.0`–`v0.5.0` ada di GitHub (11 Des); `v1.0.0` dipasang setelah audit akhir dan redesign (K27) · 📸 S23 menyusul |
+| R31 † | **Tagging versi** [PDF] | Annotated tag di `main` setiap milestone: `v0.1.0` skeleton … `v1.0.0` siap demo | DO | `git tag -n` menampilkan tag; tag ada di GitHub | ✅ 12 Des — `v0.1.0`–`v1.0.0` ada di GitHub; `v1.0.0` di merge commit rilis #28 (`0c1a214`) setelah uji VM lulus (K27) · 📸 S23 |
 | R17 † | **Git hook (`post-merge` atau `post-commit`)** [PPT, PDF] | `post-merge` di VM integrasi (+ `pre-commit` untuk validasi di semua VM) | DO | `git pull` yang membawa perubahan → hook berjalan (terlihat di `logs/deploy.log`) | ✅ 11 Des — uji E2E #16 (`post-merge` berjalan saat `git pull` rilis H4 dan H5) · 📸 S15 |
 | R18 † | Setiap pembaruan script di **`main`** → **pipeline otomatis dijalankan ulang** dan **memperbarui tampilan** web server [PPT, PDF] | `post-merge` (hanya di `main`) → `deploy.sh` (salin aset web) → `run_pipeline.sh` (ambil data, olah, render ulang) | DO | Ubah script/CSS → merge ke `main` → `git pull` → `pipeline.log` mencatat run baru dan tampilan berubah | ✅ 11 Des — uji E2E #17 (deploy H4 dan H5 `status=OK`, warna aksen berubah) · 📸 S15, S16 |
 
