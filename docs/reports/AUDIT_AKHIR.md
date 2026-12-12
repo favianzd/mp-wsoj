@@ -182,7 +182,7 @@ sudo -u weatherflow ./scripts/backup.sh
 sudo -u weatherflow ./scripts/restore.sh
 
 # 4. Verifikasi mode offline/fallback untuk demo (tanpa mencabut jaringan)
-sudo -u weatherflow API_HOST=offline.invalid ./scripts/run_pipeline.sh
+sudo -u weatherflow env API_HOST=offline.invalid ./scripts/run_pipeline.sh
 sudo cat logs/last_run.status    # pastikan STATUS=DEGRADED, DATA_SOURCE=fallback
 # Kembalikan ke status OK dari API asli:
 sudo -u weatherflow ./scripts/run_pipeline.sh
