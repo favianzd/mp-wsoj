@@ -62,7 +62,7 @@ Dasar: [`IMPLEMENTATION_ROADMAP.md`](../../IMPLEMENTATION_ROADMAP.md) (fase 3–
 | H2 | ✅ PR #4: `test_common` 19/19 | ✅ PR #6: ingest + fallback (24 jam, 8 Des) | ✅ PR #5: preview OK; review PR #6 diuji ulang di VM integrasi (fetch exit 0, tanggal 2031 exit 4, tanpa `.tmp`) |
 | H3 | ✅ PR #10: `setup_system.sh` + arsip; 📸 S06–S08 | ✅ PR #11: access log + 3 CSV; 📸 S03–S05 | ✅ PR #9: `post-merge` + `deploy.sh`; 📸 S09 |
 | H4 | ✅ PR #14: backup, restore, cron; 📸 S10–S12 | ✅ PR #15: `run_pipeline.sh` + `render_dashboard.sh`; 📸 S13 | ✅ Rilis #13 dan #16; `setup_system.sh` di VM integrasi; auto-deploy asli; cron; tag `v0.2.0`–`v0.5.0`; 📸 S14, S15, S17 |
-| H5 | ✅ cron jalan sendiri (run 22:00 dan 23:00), `resource.log`; review PR #17, #18, #20; merge #17 dan rilis #20; 📸 S18, S19 | ✅ PR #19: `tests/test_data.sh` (33 lulus); 📸 S20, S21 | ✅ PR #18 (warna aksen), rilis #20, auto-deploy kedua, uji E2E 18/18 lulus; 📸 S16, S22 |
+| H5 | ✅ cron jalan sendiri (run 22:00 dan 23:00), `resource.log`, audit mode dan pemilik (10/10 sesuai), latihan pemulihan dari backup; review PR #17, #18, #20; merge #17 dan rilis #20; 📸 S18, S19 | ✅ PR #19: `tests/test_data.sh` (33 lulus); 📸 S20, S21 | ✅ PR #18 (warna aksen), rilis #20, auto-deploy kedua, uji E2E 18/18 lulus; 📸 S16, S22 |
 
 ---
 
