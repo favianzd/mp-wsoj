@@ -3,7 +3,8 @@
   template.html - kerangka dashboard WeatherFlow.
   Pemilik: Favian (DevOps Engineer). Diisi oleh scripts/render_dashboard.sh (Kia).
   Kontrak placeholder dan blok: docs/architecture/ARCHITECTURE.md bagian 6.10.
-  Tanpa JavaScript (K7).
+  Tanpa JavaScript (K7). Ikon memakai SVG inline (sprite di awal body), tanpa file tambahan.
+  Rencana desain: docs/plan/REDESIGN_UI.md.
   PERHATIAN: jangan menulis contoh placeholder atau penanda blok di komentar ini,
   karena render akan menggantinya juga.
 -->
@@ -18,45 +19,162 @@
 </head>
 <body>
 
-<header class="site-header">
-    <div class="wrap header-inner">
-        <div>
-            <h1>WeatherFlow</h1>
-            <p class="subtitle">Data cuaca per jam {{LOCATION_NAME}} &amp; statistik server</p>
-        </div>
-        <div class="header-meta">
-            <span class="badge" data-status="{{RUN_STATUS}}">Pipeline {{RUN_STATUS}}</span>
-            <span class="muted">Diperbarui {{LAST_UPDATED}}</span>
-        </div>
+<!-- Sprite ikon: dipakai lewat <use href="#i-..."> -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></symbol>
+    <symbol id="i-temp-low" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 13v4"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h6"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 1 1 .9-7.9A5 5 0 0 1 17.6 9 3.5 3.5 0 0 1 17 16H7z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></symbol>
+    <!-- Hiasan kecil di kartu (dekoratif, bukan data) -->
+    <symbol id="d-wave" viewBox="0 0 64 20"><path d="M1 15c6 0 6-10 12-10s6 10 12 10 6-10 12-10 6 10 12 10 6-6 12-6"/></symbol>
+    <symbol id="d-arch" viewBox="0 0 64 20"><path d="M2 18V10a4 4 0 0 1 8 0v8V10a4 4 0 0 1 8 0v8V10a4 4 0 0 1 8 0v8V10a4 4 0 0 1 8 0v8V10a4 4 0 0 1 8 0v8V10a4 4 0 0 1 8 0v8"/></symbol>
+    <symbol id="d-slider" viewBox="0 0 64 20"><path d="M2 10h42"/><circle cx="12" cy="10" r="2"/><circle cx="26" cy="10" r="2"/><circle cx="48" cy="10" r="5" fill="currentColor"/><path d="M56 10h6" stroke-dasharray="1 3"/></symbol>
+</svg>
+
+<header class="topbar wrap">
+    <a class="brand" href="#ringkasan">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        WeatherFlow
+    </a>
+    <nav class="tabs" aria-label="Bagian dashboard">
+        <a class="tab is-active" href="#ringkasan">Hari ini</a>
+        <a class="tab" href="#suhu">Suhu</a>
+        <a class="tab" href="#akses">Akses web</a>
+        <a class="tab" href="#sistem">Sistem</a>
+    </nav>
+    <div class="topbar-meta">
+        <span class="badge" data-status="{{RUN_STATUS}}">Pipeline {{RUN_STATUS}}</span>
+        <span class="who">
+            <span class="avatar" aria-hidden="true">WF</span>
+            <span class="who-text"><strong>{{LOCATION_NAME}}</strong><small>Diperbarui {{LAST_UPDATED}}</small></span>
+        </span>
     </div>
 </header>
 
 <main class="wrap">
 
-    <section class="section">
-        <h2>Ringkasan cuaca hari ini</h2>
-        <div class="cards">
-            <div class="card"><span class="card-label">Suhu minimum</span><span class="card-value">{{TEMP_MIN}}<small> &deg;C</small></span></div>
-            <div class="card"><span class="card-label">Suhu maksimum</span><span class="card-value">{{TEMP_MAX}}<small> &deg;C</small></span></div>
-            <div class="card"><span class="card-label">Suhu rata-rata</span><span class="card-value">{{TEMP_AVG}}<small> &deg;C</small></span></div>
-            <div class="card"><span class="card-label">Kelembapan rata-rata</span><span class="card-value">{{HUMIDITY_AVG}}<small> %</small></span></div>
-            <div class="card"><span class="card-label">Total presipitasi</span><span class="card-value">{{PRECIP_TOTAL}}<small> mm</small></span></div>
-            <div class="card"><span class="card-label">Angin maksimum</span><span class="card-value">{{WIND_MAX}}<small> km/jam</small></span></div>
+    <!-- ── Ringkasan hari ini ───────────────────────────────────────── -->
+    <div class="page-head">
+        <h1>Cuaca <span>hari ini</span></h1>
+        <div class="chips">
+            <span class="chip is-on">{{LOCATION_NAME}}</span>
+            <span class="chip">Open-Meteo</span>
+            <span class="chip source" data-source="{{DATA_SOURCE}}">sumber: {{DATA_SOURCE}}</span>
         </div>
+    </div>
+
+    <section id="ringkasan" class="overview" aria-label="Ringkasan hari ini">
+
+        <div class="hero">
+            <p class="hero-note"><strong>{{TEMP_MIN}}–{{TEMP_MAX}} &deg;C</strong> Rentang suhu · suhu rata-rata hari ini</p>
+            <div class="hero-main">
+                <div class="hero-value">{{TEMP_AVG}}<span>&deg;C</span></div>
+                <div class="gauge" style="--v: {{HUMIDITY_AVG}}" role="img" aria-label="Kelembapan rata-rata {{HUMIDITY_AVG}} persen">
+                    <span class="gauge-ticks"></span>
+                    <span class="gauge-arc"></span>
+                    <span class="gauge-needle"></span>
+                    <span class="gauge-scale"><small>0</small><span>Kelembapan <b>{{HUMIDITY_AVG}}%</b></span><small>100</small></span>
+                </div>
+            </div>
+        </div>
+
+        <article class="card card-glass">
+            <div class="card-top"><span class="icon"><svg><use href="#i-temp"/></svg></span><a class="go" href="#suhu" aria-label="Lihat grafik suhu"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Suhu maksimum</span>
+            <div class="card-foot"><span class="card-value">{{TEMP_MAX}}<small>&deg;C</small></span><svg class="deco" aria-hidden="true"><use href="#d-slider"/></svg></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-temp-low"/></svg></span><a class="go" href="#suhu" aria-label="Lihat grafik suhu"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Suhu minimum</span>
+            <div class="card-foot"><span class="card-value">{{TEMP_MIN}}<small>&deg;C</small></span><span class="deco deco-bars" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-wind"/></svg></span><a class="go" href="#data-per-jam" aria-label="Lihat data per jam"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Angin maksimum</span>
+            <div class="card-foot"><span class="card-value">{{WIND_MAX}}<small>km/jam</small></span><svg class="deco" aria-hidden="true"><use href="#d-wave"/></svg></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-rain"/></svg></span><a class="go" href="#data-per-jam" aria-label="Lihat data per jam"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Total presipitasi</span>
+            <div class="card-foot"><span class="card-value">{{PRECIP_TOTAL}}<small>mm</small></span><span class="deco deco-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-pulse"/></svg></span><a class="go" href="#akses" aria-label="Lihat akses web server"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Total request</span>
+            <div class="card-foot"><span class="card-value">{{TOTAL_REQUESTS}}<small>hari ini</small></span><svg class="deco" aria-hidden="true"><use href="#d-arch"/></svg></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-users"/></svg></span><a class="go" href="#akses" aria-label="Lihat akses web server"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">IP unik</span>
+            <div class="card-foot"><span class="card-value">{{UNIQUE_IPS}}<small>pengunjung</small></span><span class="deco deco-scatter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-clock"/></svg></span><a class="go" href="#sistem" aria-label="Lihat kesehatan pipeline"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Durasi run terakhir</span>
+            <div class="card-foot"><span class="card-value card-value-text">{{RUN_DURATION}}</span><span class="badge" data-status="{{RUN_STATUS}}">{{RUN_STATUS}}</span></div>
+        </article>
+
+        <article class="card">
+            <div class="card-top"><span class="icon"><svg><use href="#i-shield"/></svg></span><a class="go" href="#sistem" aria-label="Lihat status backup"><svg><use href="#i-arrow"/></svg></a></div>
+            <span class="card-label">Backup terakhir</span>
+            <div class="card-foot"><span class="card-value card-value-text">{{BACKUP_AT}}</span><span class="badge" data-status="{{BACKUP_STATUS}}">{{BACKUP_STATUS}}</span></div>
+        </article>
+
     </section>
 
-    <section class="section">
-        <h2>Suhu per jam (&deg;C)</h2>
-        <div class="panel">
-            <div class="chart" role="img" aria-label="Grafik batang suhu per jam">
+    <!-- ── Suhu per jam + Dataset CSV ───────────────────────────────── -->
+    <section class="board">
+        <div class="board-main" id="suhu">
+            <div class="board-head">
+                <div>
+                    <h2>Suhu per jam</h2>
+                    <p class="muted">&deg;C per jam · {{LOCATION_NAME}}</p>
+                </div>
+                <div class="pills">
+                    <span class="pill">Min {{TEMP_MIN}}</span>
+                    <span class="pill">Rata-rata {{TEMP_AVG}}</span>
+                    <span class="pill is-on">Maks {{TEMP_MAX}}</span>
+                </div>
+            </div>
+            <div class="chart" role="img" aria-label="Grafik suhu per jam">
 <!-- BLOCK:TEMP_CHART -->
             </div>
         </div>
+        <div class="board-side" id="dataset">
+            <div class="board-head">
+                <div>
+                    <h2>Dataset CSV</h2>
+                    <p class="muted">Data bersih per tanggal, siap diunduh</p>
+                </div>
+                <span class="go go-light" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
+            </div>
+            <ul class="dataset-list">
+<!-- BLOCK:DATASET_LINKS -->
+            </ul>
+        </div>
     </section>
 
-    <section class="section">
-        <h2>Data per jam</h2>
-        <div class="panel table-wrap">
+    <!-- ── Data per jam (tabel lengkap, bisa dibuka-tutup tanpa JS) ── -->
+    <details class="panel hourly" id="data-per-jam">
+        <summary>
+            <span class="panel-title"><span class="icon"><svg><use href="#i-file"/></svg></span>Data per jam</span>
+            <span class="muted">24 baris · klik untuk membuka</span>
+        </summary>
+        <div class="table-wrap">
             <table>
                 <thead>
                     <tr><th>Jam</th><th>Suhu (&deg;C)</th><th>Kelembapan (%)</th><th>Presipitasi (mm)</th><th>Angin (km/jam)</th></tr>
@@ -66,17 +184,14 @@
                 </tbody>
             </table>
         </div>
-    </section>
+    </details>
 
-    <section class="section">
-        <h2>Akses web server hari ini</h2>
-        <div class="cards cards-2">
-            <div class="card"><span class="card-label">Total request</span><span class="card-value">{{TOTAL_REQUESTS}}</span></div>
-            <div class="card"><span class="card-label">IP unik</span><span class="card-value">{{UNIQUE_IPS}}</span></div>
-        </div>
+    <!-- ── Akses web server ─────────────────────────────────────────── -->
+    <section id="akses" class="section">
+        <h2 class="section-title">Akses web server <span>hari ini</span></h2>
         <div class="grid-2">
             <div class="panel">
-                <h3>Kode status HTTP</h3>
+                <div class="panel-title"><span class="icon"><svg><use href="#i-pulse"/></svg></span>Kode status HTTP</div>
                 <table>
                     <thead><tr><th>Kode</th><th>Jumlah</th></tr></thead>
                     <tbody>
@@ -85,7 +200,7 @@
                 </table>
             </div>
             <div class="panel">
-                <h3>Path terbanyak (top 5)</h3>
+                <div class="panel-title"><span class="icon"><svg><use href="#i-file"/></svg></span>Path terbanyak (top 5)</div>
                 <table>
                     <thead><tr><th>Path</th><th>Jumlah</th></tr></thead>
                     <tbody>
@@ -96,45 +211,38 @@
         </div>
     </section>
 
-    <section class="section grid-2">
-        <div class="panel">
-            <h3>Kesehatan pipeline</h3>
-            <dl class="facts">
-                <dt>Status run terakhir</dt><dd><span class="badge" data-status="{{RUN_STATUS}}">{{RUN_STATUS}}</span></dd>
-                <dt>Waktu run</dt><dd>{{LAST_UPDATED}}</dd>
-                <dt>Durasi</dt><dd>{{RUN_DURATION}}</dd>
-                <dt>Sumber data</dt><dd><span class="source" data-source="{{DATA_SOURCE}}">{{DATA_SOURCE}}</span></dd>
-                <dt>Tahap gagal</dt><dd>{{FAILED_STEP}}</dd>
-                <dt>Backup terakhir</dt><dd><span class="badge" data-status="{{BACKUP_STATUS}}">{{BACKUP_STATUS}}</span> {{BACKUP_AT}}</dd>
-            </dl>
-        </div>
-        <div class="panel">
-            <h3>Server</h3>
-            <dl class="facts">
-                <dt>Uptime</dt><dd>{{SERVER_UPTIME}}</dd>
-                <dt>Load average</dt><dd>{{SERVER_LOAD}}</dd>
-                <dt>Penggunaan disk</dt><dd>{{DISK_USAGE}}</dd>
-            </dl>
-        </div>
-    </section>
-
-    <section class="section">
-        <h2>Unduh dataset (CSV)</h2>
-        <div class="panel">
-            <ul class="dataset-list">
-<!-- BLOCK:DATASET_LINKS -->
-            </ul>
+    <!-- ── Kesehatan pipeline + Server ──────────────────────────────── -->
+    <section id="sistem" class="section">
+        <h2 class="section-title">Sistem <span>pipeline &amp; server</span></h2>
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-title"><span class="icon"><svg><use href="#i-shield"/></svg></span>Kesehatan pipeline</div>
+                <dl class="facts">
+                    <dt>Status run terakhir</dt><dd><span class="badge" data-status="{{RUN_STATUS}}">{{RUN_STATUS}}</span></dd>
+                    <dt>Waktu run</dt><dd>{{LAST_UPDATED}}</dd>
+                    <dt>Durasi</dt><dd>{{RUN_DURATION}}</dd>
+                    <dt>Sumber data</dt><dd><span class="source" data-source="{{DATA_SOURCE}}">{{DATA_SOURCE}}</span></dd>
+                    <dt>Tahap gagal</dt><dd>{{FAILED_STEP}}</dd>
+                    <dt>Backup terakhir</dt><dd><span class="badge" data-status="{{BACKUP_STATUS}}">{{BACKUP_STATUS}}</span> {{BACKUP_AT}}</dd>
+                </dl>
+            </div>
+            <div class="panel">
+                <div class="panel-title"><span class="icon"><svg><use href="#i-server"/></svg></span>Server</div>
+                <dl class="facts">
+                    <dt>Uptime</dt><dd>{{SERVER_UPTIME}}</dd>
+                    <dt>Load average</dt><dd>{{SERVER_LOAD}}</dd>
+                    <dt>Penggunaan disk</dt><dd>{{DISK_USAGE}}</dd>
+                </dl>
+            </div>
         </div>
     </section>
 
 </main>
 
-<footer class="site-footer">
-    <div class="wrap">
-        <p>Data cuaca: <a href="https://open-meteo.com/">Open-Meteo.com</a>, lisensi
-           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-        <p class="muted">Halaman ini dibuat otomatis oleh pipeline Bash · Mini Project Workshop Sistem Operasi dan Jaringan</p>
-    </div>
+<footer class="site-footer wrap">
+    <p>Data cuaca: <a href="https://open-meteo.com/">Open-Meteo.com</a>, lisensi
+       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p class="muted">Halaman ini dibuat otomatis oleh pipeline Bash · Mini Project Workshop Sistem Operasi dan Jaringan</p>
 </footer>
 
 </body>

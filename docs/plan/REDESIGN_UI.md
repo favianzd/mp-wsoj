@@ -1,6 +1,6 @@
 # Rencana Redesign UI Dashboard — WeatherFlow
 
-Status: **disetujui lingkupnya, menunggu referensi desain dari Favian** (12 Des 2026).
+Status: **diimplementasikan 12 Des 2026** (PR redesign UI), menunggu uji di VM.
 Pemilik: Favian (DevOps Engineer) — pemilik `web/template.html` dan `web/style.css`.
 
 ## 1. Tujuan
@@ -62,7 +62,7 @@ Ikon boleh dipakai jika berupa **SVG inline** di `template.html` atau emoji/kara
 |---|---|---|
 | D1 | Lingkup | `style.css` **dan** struktur `template.html` (urutan section, pembungkus, ikon SVG inline). Kontrak §6.10 tetap (12 Des) |
 | D2 | Tema | Satu tema terang, tanpa mode gelap (12 Des). Tampilan di proyektor bisa diprediksi |
-| D3 | Referensi | **Menunggu** dari Favian |
+| D3 | Referensi | Diterima 12 Des: dashboard "Nature today" (kartu putih membulat, satu kartu kaca biru, angka besar + gauge, grafik lollipop, kartu dataset berwarna, cahaya gradien biru di latar) |
 | D4 | Batas waktu | Merge, deploy, uji VM, dan tag `v1.0.0` selesai **12 Des malam**. 13 Des adalah code freeze (tidak ada merge) |
 
 Ikut dikerjakan di PR redesign: temuan audit A15 (`.bar-fill:hover` masih biru `#1d4ed8`, `--accent-soft` tidak terpakai).
