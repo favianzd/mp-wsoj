@@ -50,7 +50,7 @@ Pemilik dashboard: **Opsi A**. Favian membuat template HTML + CSS, Kia membuat `
 | K24 | `API_HOST`/`API_BASE_URL` bisa di-override lewat environment; `fetch_weather.sh` mencetak path JSON ke stdout dan **tidak** memakai fallback (fallback diputuskan `run_pipeline.sh`); badge dashboard diwarnai lewat atribut `data-status` | Disetujui 7 Des | Uji/demo offline tanpa mencabut jaringan (`API_HOST=offline.invalid`); satu tanggung jawab per script; render cukup mengganti teks |
 | K25 | Rincian H3: `fetch_access_log.sh` juga membaca `access.log.1`; `transform_weather.sh` menerima path JSON (argumen) dan `DATA_SOURCE` (env), kolom `date` ringkasan = tanggal data; script yang di-source (`lib/`) bermode `600`; clone deploy memakai `core.fileMode false`; `post-merge` hanya deploy jika branch `main` **dan** user `weatherflow`; `run_pipeline.sh` mengunci dengan `flock -w "${WF_LOCK_WAIT:-0}"` | Disetujui 8 Des | Rotasi log tengah hari; fallback memakai file lain; `git pull` tidak terhalang mode `700`; anggota lain tidak ikut men-deploy; deploy menunggu run cron |
 | K26 | Rincian H4: `run_pipeline.sh` menulis `last_run.status` **sebelum** render dan **selalu** me-render (juga saat FAIL; render gagal → `FAIL`/`render_dashboard`); fallback hanya untuk cuaca (dipakai jika `check_network` atau `fetch_weather` gagal; file fallback tidak ada → `FAIL`/`fetch_weather`); `DEGRADED` = exit 0; arsip gagal = WARN; lock gagal → exit 1 tanpa menulis status. `render_dashboard.sh` membaca file status dengan `awk` (tidak di-`source`); status yang belum ada → `BELUM`, nilai kosong → `-`; placeholder dicek sebelum blok disisipkan; `style.css` hanya disalin jika belum ada. `backup.sh`: sumber tanpa `/` di akhir → tujuan berisi `clean/` dan `archive/`; `ConnectTimeout=10`; `backup.status` ditulis juga saat gagal (exit 6). `restore.sh [folder]`: default `$WF_HOME/tmp/restore-<RUN_ID>`, menolak folder data asli. `weatherflow.cron` memuat `SHELL`, `PATH`, `MAILTO=""`; dipasang dengan `crontab -u weatherflow <file>`. Rilis `dev` → `main` selalu dengan **merge commit** | Disetujui 10 Des | Dashboard selalu menunjukkan hasil run terakhir, termasuk tahap yang gagal (R29); isi file status tidak pernah dieksekusi; folder backup tidak tercampur; restore tidak menimpa data live; cron punya environment yang jelas; tag bisa dipasang di merge commit yang sudah di-review |
-| K27 | Rincian H5: kebenaran data diuji `tests/test_data.sh` (33 pemeriksaan; setiap angka dihitung ulang dengan `jq` dari JSON mentah dan `grep` dari access log mentah, lalu dicocokkan dengan dataset web dan dashboard). Deploy dipicu **manual** dengan `git pull origin main` sebagai `weatherflow` (tidak dijadwalkan cron). Tag `v1.0.0` dipasang setelah audit akhir dan redesign | Diusulkan 11 Des (menunggu konfirmasi Favian) | Uji tidak memakai ulang kode transform, jadi bug transform terlihat; deploy saat demo terkendali dan bisa diperlihatkan langkah demi langkah; `v1.0.0` = versi demo |
+| K27 | Rincian H5: kebenaran data diuji `tests/test_data.sh` (33 pemeriksaan; setiap angka dihitung ulang dengan `jq` dari JSON mentah dan `grep` dari access log mentah, lalu dicocokkan dengan dataset web dan dashboard). Deploy dipicu **manual** dengan `git pull origin main` sebagai `weatherflow` (tidak dijadwalkan cron). Tag `v1.0.0` dipasang setelah audit akhir dan redesign | Disetujui 11 Des | Uji tidak memakai ulang kode transform, jadi bug transform terlihat; deploy saat demo terkendali dan bisa diperlihatkan langkah demi langkah; `v1.0.0` = versi demo |
 
 `†` = baru/berubah karena `Alur Kerja Mini Project.pdf`.
 
@@ -426,7 +426,7 @@ Tag (annotated, di `main`):
 | `v0.3.0` | Cleaning, CSV, statistik, arsip |
 | `v0.4.0` | Cron, permission, resource, backup |
 | `v0.5.0` | Dashboard + auto-deploy |
-| `v1.0.0` | Lolos uji end-to-end, siap demo |
+| `v1.0.0` | Lolos uji end-to-end, audit akhir, dan redesign; versi yang dipakai saat demo (K27) |
 
 ```bash
 git tag -a v0.1.0 -m "Skeleton repo dan kontrak arsitektur"
@@ -454,7 +454,7 @@ Aktifkan per clone: `git config core.hooksPath hooks`.
 
 Pemicu: `sudo -u weatherflow git -C /opt/weatherflow pull origin main`.
 
-**Diusulkan (K27, 11 Des):** `git pull` dijalankan manual, tidak dijadwalkan cron. Saat demo, penarikan kode dan deploy bisa diperlihatkan langkah demi langkah.
+**Disetujui (K27, 11 Des):** `git pull` dijalankan manual, tidak dijadwalkan cron. Saat demo, penarikan kode dan deploy bisa diperlihatkan langkah demi langkah.
 
 ---
 
