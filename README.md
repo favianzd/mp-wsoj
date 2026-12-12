@@ -62,6 +62,7 @@ docs/      arsitektur, panduan, laporan
 | [docs/plan/RENCANA_KERJA.md](docs/plan/RENCANA_KERJA.md) | Jadwal harian H2–H8 per anggota + tautan panduan harian |
 | [docs/plan/REDESIGN_UI.md](docs/plan/REDESIGN_UI.md) | Rencana redesign dashboard (batasan, langkah, keputusan) |
 | [docs/reports/AUDIT_AKHIR.md](docs/reports/AUDIT_AKHIR.md) | Laporan audit akhir sistem (12 Des) |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Catatan masalah nyata, solusi, verifikasi, dan rencana cadangan demo |
 
 ## Atribusi data
 
