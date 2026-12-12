@@ -132,4 +132,4 @@ Kelima tahap di bawah harus **tersambung** menjadi satu alur.
 - Data fallback → rekomendasi keandalan demo.
 - Pull Request di GitHub → rekomendasi cara merge.
 - Hook `pre-commit` → rekomendasi tambahan (dosen mewajibkan `post-merge`/`post-commit`).
-- Dokumen `TROUBLESHOOTING.md`, `PERSONAL_LEARNING_NOTES.md`, dll → standar kerja tim.
+- Dokumen `TROUBLESHOOTING.md` dan `PERSONAL_LEARNING_NOTES.md` (gitignored), dll → standar kerja tim (dibuat 12 Des 2026).
