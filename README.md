@@ -10,7 +10,7 @@ Sistem yang secara otomatis:
 4. Menyajikan hasilnya di dashboard HTML + CSS melalui Apache.
 5. Dikelola dengan Git: alur branching, git hook, dan deploy otomatis.
 
-> Status: **implementasi & uji E2E selesai (11 Des 2026)** — seluruh pipeline, cron, backup/restore, hooks, dan dashboard lolos uji E2E 18/18 di VM integrasi (`v0.1.0`–`v0.5.0`); berikutnya audit akhir, redesign UI, tag `v1.0.0`, laporan, dan presentasi.
+> Status: **versi demo `v1.0.0` (12 Des 2026)** — pipeline, cron, backup/restore, hooks, dan dashboard lolos uji E2E 18/18 (11 Des), audit akhir, dan uji ulang di VM integrasi setelah redesign UI; berikutnya laporan dan presentasi (14 Des).
 
 ## Tim
 

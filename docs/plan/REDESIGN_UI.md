@@ -1,6 +1,6 @@
 # Rencana Redesign UI Dashboard — WeatherFlow
 
-Status: **diimplementasikan 12 Des 2026** (PR redesign UI), menunggu uji di VM.
+Status: **selesai 12 Des 2026** — PR #26, rilis #28, di-deploy dan diuji di VM integrasi (`test_data.sh` 33/33 mode `api` dan `fallback`, badge `DEGRADED`/`fallback` tampil benar), tag `v1.0.0`.
 Pemilik: Favian (DevOps Engineer) — pemilik `web/template.html` dan `web/style.css`.
 
 ## 1. Tujuan
